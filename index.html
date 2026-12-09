@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BusGo — Book bus tickets across India</title>
+<meta name="description" content="BusGo — search buses, pick your seat, pay and get an instant e-ticket. Intercity bus booking demo." />
+<meta name="theme-color" content="#0b3d91" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzBiM2Q5MSIvPgogIDxwYXRoIGQ9Ik04IDloMTZhMiAyIDAgMCAxIDIgMnY5YTIgMiAwIDAgMS0yIDJIOGEyIDIgMCAwIDEtMi0ydi05YTIgMiAwIDAgMSAyLTJaIiBmaWxsPSIjZmY2YjJjIi8+CiAgPHBhdGggZD0iTTkgMTJoNS41djRIOXpNMTYuNSAxMkgyM3Y0aC02LjV6IiBmaWxsPSIjZmZmIi8+CiAgPGNpcmNsZSBjeD0iMTEiIGN5PSIyNCIgcj0iMi4yIiBmaWxsPSIjMGIzZDkxIi8+CiAgPGNpcmNsZSBjeD0iMjEiIGN5PSIyNCIgcj0iMi4yIiBmaWxsPSIjMGIzZDkxIi8+Cjwvc3ZnPgo=" />
+<style>
+:root{
+  --blue-900:#08214a;
+  --blue-800:#0b2f6b;
+  --blue:#1257c4;
+  --blue-soft:#e8f0fe;
+  --orange:#ff6b2c;
+  --orange-dark:#e85a1b;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e3e9f2;
+  --bg:#f5f7fb;
+  --white:#fff;
+  --green:#0f9d58;
+  --red:#d93025;
+  --radius:16px;
+  --shadow-sm:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.05);
+  --shadow:0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg:0 18px 48px rgba(8,33,74,.16);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+h1,h2,h3{margin:0;line-height:1.2;letter-spacing:-.02em}
+p{margin:0}
+button{font-family:inherit}
+input,select{font-family:inherit}
+.hidden{display:none !important}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.mt{margin-top:28px}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:saturate(160%) blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{display:flex;align-items:center;gap:24px;height:66px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--blue);font-weight:800;font-size:20px}
+.brand-name span{color:var(--orange)}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav-btn{
+  border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;
+  padding:9px 14px;border-radius:10px;cursor:pointer;
+}
+.nav-btn:hover{background:var(--blue-soft);color:var(--blue)}
+.nav-btn.is-active{color:var(--blue);background:var(--blue-soft)}
+.lang-switch{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang-btn{border:0;background:#fff;padding:7px 11px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.lang-btn.is-active{background:var(--blue);color:#fff}
+
+/* ---------- mode banner ---------- */
+.mode-banner{
+  background:#fff8ed;border-bottom:1px solid #ffe0bd;color:#8a4b00;
+  font-size:13px;padding:9px 20px;text-align:center;
+}
+.mode-banner code{background:#ffe9d2;padding:1px 5px;border-radius:4px}
+
+/* ---------- main ---------- */
+.main{padding-top:26px;padding-bottom:60px;min-height:calc(100vh - 200px)}
+
+/* ---------- hero ---------- */
+.hero{
+  background:
+    radial-gradient(1000px 340px at 12% -10%,rgba(255,107,44,.35),transparent 60%),
+    radial-gradient(800px 300px at 95% 0%,rgba(37,99,235,.55),transparent 60%),
+    linear-gradient(135deg,var(--blue-900),var(--blue-800) 55%,#134ba3);
+  border-radius:24px;
+  padding:42px 34px 34px;
+  color:#fff;
+  box-shadow:var(--shadow-lg);
+}
+.hero-copy{max-width:640px;margin-bottom:26px}
+.hero h1{font-size:38px;font-weight:800}
+.hero p{margin-top:10px;color:#c9d8f2;font-size:16px}
+
+.search-card{
+  background:#fff;border-radius:18px;padding:14px;display:grid;
+  grid-template-columns:1fr auto 1fr 190px auto;gap:10px;align-items:end;
+  box-shadow:0 12px 30px rgba(4,20,50,.22);
+}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.field input,.field select{
+  height:46px;border:1px solid var(--line);border-radius:11px;padding:0 13px;
+  font-size:15px;color:var(--ink);background:#fbfcfe;width:100%;
+}
+.field input:focus,.field select:focus{outline:2px solid rgba(18,87,196,.25);border-color:var(--blue);background:#fff}
+.swap{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  color:var(--blue);cursor:pointer;display:grid;place-items:center;margin-bottom:4px;
+}
+.swap:hover{background:var(--blue-soft)}
+.btn-search{height:46px;white-space:nowrap}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;
+  cursor:pointer;transition:transform .06s ease,background .15s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:var(--orange-dark)}
+.btn-primary:disabled{background:#cbd5e1;cursor:not-allowed}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:#c7d2e2;background:#f8fafc}
+.btn-block{width:100%}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:9px}
+.link-back{
+  background:none;border:0;color:var(--blue);font-weight:600;font-size:14px;
+  cursor:pointer;padding:0 0 14px;display:inline-flex;gap:6px;
+}
+
+/* ---------- popular ---------- */
+.section-title{font-size:22px;font-weight:800}
+.popular{margin-top:34px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;
+  font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;
+}
+.chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+
+/* ---------- results ---------- */
+.results-wrap{margin-top:34px}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.select{
+  height:44px;border:1px solid var(--line);border-radius:11px;padding:0 12px;background:#fff;
+  font-size:14px;color:var(--ink);width:100%;
+}
+.bus-list{display:flex;flex-direction:column;gap:14px}
+.bus-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  display:grid;grid-template-columns:1fr auto;gap:18px;box-shadow:var(--shadow-sm);
+  transition:box-shadow .15s ease,transform .15s ease;
+}
+.bus-card:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.bus-main{display:grid;grid-template-columns:minmax(150px,1.2fr) 1.4fr minmax(120px,1fr);gap:16px;align-items:center}
+.bus-op{font-weight:700;font-size:16px}
+.bus-type{font-size:13px;color:var(--muted);margin-top:3px}
+.rating{display:inline-flex;align-items:center;gap:4px;background:#e9f7ef;color:#0f7b47;font-weight:700;font-size:12px;padding:3px 8px;border-radius:7px;margin-top:8px}
+.times{display:flex;align-items:center;gap:12px;font-weight:700}
+.times .t{font-size:18px}
+.times .arrow{flex:1;min-width:40px;height:1px;background:var(--line);position:relative}
+.times .arrow::after{content:"";position:absolute;right:0;top:-3px;border:3.5px solid transparent;border-left-color:#c3cede}
+.dur{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+.amenities{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.amenity{font-size:11px;background:#f1f5f9;color:#475569;padding:3px 8px;border-radius:6px}
+.bus-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:10px;min-width:150px}
+.fare{font-size:24px;font-weight:800}
+.seats-left{font-size:12px;font-weight:700;color:var(--green)}
+.seats-left.low{color:var(--red)}
+.empty-state{
+  background:#fff;border:1px dashed #cbd5e1;border-radius:var(--radius);
+  padding:44px 24px;text-align:center;color:var(--muted);
+}
+
+/* ---------- seats ---------- */
+.seats-layout{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.panel-title{font-size:18px;font-weight:800}
+.pill{background:var(--blue-soft);color:var(--blue);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px;font-size:12px;color:var(--muted);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:16px;height:16px;border-radius:5px;border:1.5px solid #c8d2e2;background:#fff;display:inline-block}
+.dot.sel{background:var(--orange);border-color:var(--orange)}
+.dot.booked{background:#e6eaf1;border-color:#e6eaf1}
+.dot.female{background:#fde8f1;border-color:#f2b8d0}
+
+.bus-shell{
+  border:2px solid #dbe3ef;border-radius:22px;padding:18px;background:#fafcff;
+  display:flex;flex-direction:column;gap:22px;max-width:430px;margin:0 auto;
+}
+.deck-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.driver{font-size:11px;color:var(--muted);text-align:right;padding-right:4px}
+.deck{display:flex;flex-direction:column;gap:10px}
+.seat-row{display:flex;gap:10px;justify-content:center}
+.seat{
+  width:44px;height:44px;border-radius:11px;border:1.5px solid #c8d2e2;background:#fff;
+  font-size:12px;font-weight:700;color:#3b4a63;cursor:pointer;display:grid;place-items:center;
+  transition:all .12s ease;
+}
+.seat:hover:not(:disabled){border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+.seat.is-selected{background:var(--orange);border-color:var(--orange);color:#fff}
+.seat.is-booked{background:#e6eaf1;border-color:#e6eaf1;color:#a2adbe;cursor:not-allowed;text-decoration:line-through}
+.seat.is-female{background:#fde8f1;border-color:#f2b8d0;color:#a03462}
+.aisle{width:22px}
+.points-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+
+.summary{position:sticky;top:86px}
+.summary h3{font-size:15px;font-weight:800;margin-bottom:14px}
+.summary-body{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.summary-row{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
+.summary-row strong{color:var(--ink);font-weight:700}
+.summary-total{
+  display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);
+  margin:16px 0;padding-top:14px;font-weight:700;
+}
+.summary-total strong{font-size:22px}
+.seat-tags{display:flex;flex-wrap:wrap;gap:6px}
+.seat-tag{background:var(--orange);color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px}
+
+/* ---------- forms ---------- */
+.two-col{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pax-forms{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
+.pax-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcfe}
+.pax-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700;font-size:14px}
+.pax-seat{background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:800;padding:3px 9px;border-radius:6px}
+.inline-form{display:flex;gap:10px;margin-top:12px}
+.inline-form input{
+  flex:1;height:46px;border:1px solid var(--line);border-radius:11px;padding:0 13px;font-size:15px;background:#fbfcfe;
+}
+.error{color:var(--red);font-size:13px;font-weight:600;margin-top:10px}
+.ok{color:var(--green);font-size:13px;font-weight:600}
+
+/* ---------- payment ---------- */
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;
+  font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;
+}
+.tab.is-active{background:var(--blue);border-color:var(--blue);color:#fff}
+.pay-pane{display:flex;flex-direction:column;gap:14px;margin-bottom:8px}
+.upi-apps{display:flex;gap:10px;flex-wrap:wrap}
+.upi-app{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
+.upi-app:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ---------- ticket ---------- */
+.ticket-wrap{max-width:620px;margin:0 auto}
+.ticket{background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.ticket-head{background:linear-gradient(135deg,var(--blue-900),var(--blue));color:#fff;padding:24px}
+.ticket-head .row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.ticket-head h2{font-size:22px}
+.ticket-pnr{background:rgba(255,255,255,.16);border:1px dashed rgba(255,255,255,.45);border-radius:10px;padding:8px 14px;font-weight:800;letter-spacing:.08em}
+.ticket-status{display:inline-block;margin-top:10px;background:#d7f5e3;color:#0b6b3a;font-size:12px;font-weight:800;padding:4px 10px;border-radius:6px}
+.ticket-status.cancelled{background:#fde0dd;color:#a3160b}
+.ticket-body{padding:22px}
+.ticket-route{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.ticket-route .city{font-size:18px;font-weight:800}
+.ticket-route .time{font-size:13px;color:var(--muted)}
+.ticket-route .line{flex:1;height:2px;background:repeating-linear-gradient(90deg,#cbd5e1 0 6px,transparent 6px 12px)}
+.ticket-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;font-size:14px}
+.ticket-grid .k{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.ticket-grid .v{font-weight:600;margin-top:2px}
+.ticket-cut{border-top:2px dashed var(--line);margin:20px -22px;position:relative}
+.ticket-cut::before,.ticket-cut::after{
+  content:"";position:absolute;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--bg);
+}
+.ticket-cut::before{left:-10px}
+.ticket-cut::after{right:-10px}
+.ticket-actions{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.pax-list{font-size:13px;color:#334155}
+.pax-list div{padding:3px 0;border-bottom:1px solid #f1f5f9}
+.pax-list div:last-child{border:0}
+
+/* ---------- bookings ---------- */
+.bookings-list{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.booking-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;
+  display:grid;grid-template-columns:1fr auto;gap:14px;box-shadow:var(--shadow-sm);
+}
+.booking-card h4{margin:0 0 6px;font-size:15px}
+.booking-meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:12px}
+.booking-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;justify-content:center}
+.badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;background:#d7f5e3;color:#0b6b3a}
+.badge.cancelled{background:#fde0dd;color:#a3160b}
+
+/* ---------- admin ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow-sm)}
+.stat .n{font-size:24px;font-weight:800}
+.stat .l{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.bus-form{border:1px solid var(--line);border-radius:12px;padding:18px;background:#fbfcfe;margin-bottom:18px}
+.form-actions{display:flex;gap:10px;margin-top:14px}
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th{
+  text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+  padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.table td{padding:12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table .actions{display:flex;gap:6px;justify-content:flex-end}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink)}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue)}
+.icon-btn.danger:hover{border-color:var(--red);color:var(--red)}
+
+/* ---------- footer / toast ---------- */
+.footer{border-top:1px solid var(--line);background:#fff;padding:20px 0;margin-top:20px}
+.footer-inner{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.stamp{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;opacity:.75}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;
+  box-shadow:var(--shadow-lg);z-index:90;max-width:90vw;text-align:center;
+}
+.toast.err{background:#a3160b}
+
+/* ---------- print (ticket only) ---------- */
+@media print{
+  .topbar,.footer,.mode-banner,.ticket-actions,.link-back,.toast{display:none !important}
+  body{background:#fff}
+  .main{padding:0}
+  .ticket{box-shadow:none;border:1px solid #ccc}
+  .ticket-cut::before,.ticket-cut::after{background:#fff}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .search-card{grid-template-columns:1fr 1fr;gap:12px}
+  .search-card .field-date{grid-column:1/2}
+  .btn-search{grid-column:2/3}
+  .swap{display:none}
+  .seats-layout,.two-col{grid-template-columns:1fr}
+  .summary{position:static}
+  .bus-main{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  .topbar-inner{flex-wrap:wrap;height:auto;padding-top:8px;gap:8px}
+  .brand{font-size:18px}
+  .nav{order:3;width:100%;margin-left:0;justify-content:space-between;gap:2px;padding-bottom:6px}
+  .nav-btn{white-space:nowrap;font-size:13px;padding:7px 10px}
+  .lang-switch{margin-left:auto}
+  .hero{padding:26px 18px;border-radius:18px}
+  .hero h1{font-size:26px}
+  .hero p{font-size:14px}
+  .search-card{grid-template-columns:1fr;padding:14px}
+  .btn-search,.field-date{grid-column:auto}
+  .bus-card{grid-template-columns:1fr;gap:14px}
+  .bus-main{grid-template-columns:1fr}
+  .bus-side{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+  .grid-3,.grid-2,.points-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .section-title{font-size:19px}
+  .seat{width:40px;height:40px}
+  .ticket-grid{grid-template-columns:1fr}
+  .booking-card{grid-template-columns:1fr}
+  .booking-actions{align-items:stretch;flex-direction:row}
+  .inline-form{flex-direction:column}
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#" data-nav="home" aria-label="BusGo home">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="13" rx="3" fill="currentColor" opacity=".18"/>
+        <path d="M5 6.5h14a1 1 0 0 1 1 1V15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7.5a1 1 0 0 1 1-1Z" fill="currentColor"/>
+        <path d="M6.5 8.5h4.2v3.2H6.5zM12.8 8.5h4.7v3.2h-4.7z" fill="#fff" opacity=".9"/>
+        <circle cx="7.5" cy="18.6" r="1.7" fill="currentColor"/>
+        <circle cx="16.5" cy="18.6" r="1.7" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Bus<span>Go</span></span>
+    </a>
+
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn is-active" data-nav="home" data-i18n="nav.book">Book</button>
+      <button class="nav-btn" data-nav="bookings" data-i18n="nav.bookings">My bookings</button>
+      <button class="nav-btn" data-nav="admin" data-i18n="nav.admin">Admin</button>
+    </nav>
+
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button id="lang-en" class="lang-btn" data-lang="en">EN</button>
+      <button id="lang-hi" class="lang-btn" data-lang="hi">हिं</button>
+    </div>
+  </div>
+</header>
+
+<div id="modeBanner" class="mode-banner hidden" role="status">
+  <span id="modeBannerText"></span>
+</div>
+
+<main class="wrap main">
+
+  <!-- ================= HOME / SEARCH ================= -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1 data-i18n="hero.title">India bhar me bus tickets, ek minute me</h1>
+        <p data-i18n="hero.sub">500+ operators, live seat maps, instant e-ticket. Search, pick a seat, done.</p>
+      </div>
+      <form class="search-card" id="searchForm" autocomplete="off">
+        <div class="field">
+          <label for="fromCity" data-i18n="search.from">From</label>
+          <input id="fromCity" name="from" list="cityList" placeholder="Mumbai" required />
+        </div>
+        <button type="button" class="swap" id="swapBtn" title="Swap" aria-label="Swap cities">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7h10l-3-3M17 17H7l3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="field">
+          <label for="toCity" data-i18n="search.to">To</label>
+          <input id="toCity" name="to" list="cityList" placeholder="Pune" required />
+        </div>
+        <div class="field field-date">
+          <label for="travelDate" data-i18n="search.date">Travel date</label>
+          <input id="travelDate" name="date" type="date" required />
+        </div>
+        <button class="btn btn-primary btn-search" type="submit">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span data-i18n="search.btn">Search buses</span>
+        </button>
+        <datalist id="cityList"></datalist>
+      </form>
+    </div>
+
+    <div class="popular" id="popularWrap">
+      <h2 class="section-title" data-i18n="popular.title">Popular routes</h2>
+      <div class="chips" id="popularChips"></div>
+    </div>
+
+    <div id="resultsWrap" class="results-wrap hidden">
+      <div class="results-head">
+        <h2 id="resultsTitle" class="section-title">Buses</h2>
+        <div class="results-tools">
+          <select id="sortSelect" class="select">
+            <option value="depart" data-i18n="sort.depart">Departure</option>
+            <option value="fare" data-i18n="sort.fare">Price: low to high</option>
+            <option value="rating" data-i18n="sort.rating">Rating</option>
+          </select>
+        </div>
+      </div>
+      <div id="busList" class="bus-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= SEAT SELECTION ================= -->
+  <section id="view-seats" class="view hidden">
+    <button class="link-back" data-nav="home">← <span data-i18n="common.backToResults">Back to buses</span></button>
+    <div class="seats-layout">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="seatBusName" class="panel-title">Bus</h2>
+            <p id="seatBusMeta" class="muted small"></p>
+          </div>
+          <span class="pill" id="seatBusFare"></span>
+        </div>
+
+        <div class="legend" id="legend"></div>
+
+        <div class="bus-shell" id="busShell"></div>
+
+        <div class="points-grid">
+          <div class="field">
+            <label for="boardingPoint" data-i18n="seat.boarding">Boarding point</label>
+            <select id="boardingPoint" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="droppingPoint" data-i18n="seat.dropping">Dropping point</label>
+            <select id="droppingPoint" class="select"></select>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel summary">
+        <h3 data-i18n="seat.summary">Your selection</h3>
+        <div id="seatSummary" class="summary-body"></div>
+        <div class="summary-total">
+          <span data-i18n="seat.total">Total</span>
+          <strong id="seatTotal">₹0</strong>
+        </div>
+        <button class="btn btn-primary btn-block" id="seatContinue" disabled data-i18n="seat.continue">Continue</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= PASSENGER DETAILS ================= -->
+  <section id="view-passengers" class="view hidden">
+    <button class="link-back" data-nav="seats">← <span data-i18n="common.backToSeats">Back to seats</span></button>
+    <div class="two-col">
+      <div class="panel">
+        <h2 class="panel-title" data-i18n="pax.title">Passenger details</h2>
+        <div id="paxForms" class="pax-forms"></div>
+
+        <h2 class="panel-title mt" data-i18n="pax.contact">Contact details</h2>
+        <p class="muted small" data-i18n="pax.contactHint">Ticket and updates will be sent here.</p>
+        <div class="grid-3">
+          <div class="field">
+            <label for="contactName" data-i18n="pax.name">Name</label>
+            <input id="contactName" placeholder="Full name" />
+          </div>
+          <div class="field">
+            <label for="contactPhone" data-i18n="pax.phone">Mobile number</label>
+            <input id="contactPhone" inputmode="numeric" maxlength="10" placeholder="9876543210" />
+          </div>
+          <div class="field">
+            <label for="contactEmail" data-i18n="pax.email">Email (optional)</label>
+            <input id="contactEmail" type="email" placeholder="you@example.com" />
+          </div>
+        </div>
+        <p id="paxError" class="error hidden"></p>
+        <button class="btn btn-primary" id="paxContinue" data-i18n="pax.continue">Continue to payment</button>
+      </div>
+      <aside class="panel summary" id="paxSummary"></aside>
+    </div>
+  </section>
+
+  <!-- ================= PAYMENT ================= -->
+  <section id="view-payment" class="view hidden">
+    <button class="link-back" data-nav="passengers">← <span data-i18n="common.backToPassengers">Back to passenger details</span></button>
+    <div class="two-col">
+      <div class="panel">
+        <h2 class="panel-title" data-i18n="pay.title">Choose payment method</h2>
+        <div class="tabs" id="payTabs">
+          <button class="tab is-active" data-pay="upi" data-i18n="pay.upi">UPI</button>
+          <button class="tab" data-pay="card" data-i18n="pay.card">Card</button>
+          <button class="tab" data-pay="netbanking" data-i18n="pay.netbank">Net banking</button>
+        </div>
+
+        <div class="pay-pane" data-pane="upi">
+          <div class="field">
+            <label for="upiId" data-i18n="pay.upiId">UPI ID</label>
+            <input id="upiId" placeholder="name@bank" autocomplete="off" />
+          </div>
+          <div class="upi-apps">
+            <button class="upi-app" data-upi="gpay">Google Pay</button>
+            <button class="upi-app" data-upi="phonepe">PhonePe</button>
+            <button class="upi-app" data-upi="paytm">Paytm</button>
+          </div>
+        </div>
+
+        <div class="pay-pane hidden" data-pane="card">
+          <div class="field">
+            <label for="cardNo" data-i18n="pay.cardNo">Card number</label>
+            <input id="cardNo" inputmode="numeric" maxlength="19" placeholder="4111 1111 1111 1111" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="cardExp" data-i18n="pay.expiry">Expiry (MM/YY)</label>
+              <input id="cardExp" maxlength="5" placeholder="09/29" />
+            </div>
+            <div class="field">
+              <label for="cardCvv" data-i18n="pay.cvv">CVV</label>
+              <input id="cardCvv" inputmode="numeric" maxlength="3" type="password" placeholder="123" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="cardName" data-i18n="pay.cardName">Name on card</label>
+            <input id="cardName" placeholder="Name on card" />
+          </div>
+        </div>
+
+        <div class="pay-pane hidden" data-pane="netbanking">
+          <div class="field">
+            <label for="bankSelect" data-i18n="pay.bank">Bank</label>
+            <select id="bankSelect" class="select">
+              <option>HDFC Bank</option>
+              <option>ICICI Bank</option>
+              <option>State Bank of India</option>
+              <option>Axis Bank</option>
+              <option>Kotak Mahindra Bank</option>
+              <option>Punjab National Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="payError" class="error hidden"></p>
+        <p class="muted small" data-i18n="pay.mockNote">Demo payment — no real money is charged. Any valid-looking details will work.</p>
+        <button class="btn btn-primary btn-block" id="payNow">Pay <span id="payAmount">₹0</span></button>
+      </div>
+      <aside class="panel summary" id="paySummary"></aside>
+    </div>
+  </section>
+
+  <!-- ================= TICKET ================= -->
+  <section id="view-ticket" class="view hidden">
+    <div class="ticket-wrap">
+      <div class="ticket" id="ticketCard"></div>
+      <div class="ticket-actions">
+        <button class="btn btn-ghost" id="printTicket" data-i18n="ticket.print">Print / save PDF</button>
+        <button class="btn btn-primary" data-nav="home" data-i18n="ticket.bookAnother">Book another trip</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MY BOOKINGS ================= -->
+  <section id="view-bookings" class="view hidden">
+    <h2 class="section-title" data-i18n="bookings.title">My bookings</h2>
+    <div class="panel">
+      <p class="muted small" data-i18n="bookings.hint">Enter the mobile number you booked with.</p>
+      <div class="inline-form">
+        <input id="lookupPhone" inputmode="numeric" maxlength="10" placeholder="9876543210" />
+        <button class="btn btn-primary" id="lookupBtn" data-i18n="bookings.fetch">Find bookings</button>
+      </div>
+      <p id="bookingsError" class="error hidden"></p>
+    </div>
+    <div id="bookingsList" class="bookings-list"></div>
+  </section>
+
+  <!-- ================= ADMIN ================= -->
+  <section id="view-admin" class="view hidden">
+    <h2 class="section-title" data-i18n="admin.title">Admin panel</h2>
+
+    <div class="panel" id="adminGate">
+      <p class="muted small" data-i18n="admin.keyHint">Enter the admin key to manage routes, buses and bookings. Default demo key: busgo-admin</p>
+      <div class="inline-form">
+        <input id="adminKey" type="password" placeholder="Admin key" />
+        <button class="btn btn-primary" id="adminLogin" data-i18n="admin.unlock">Unlock</button>
+      </div>
+      <p id="adminError" class="error hidden"></p>
+    </div>
+
+    <div id="adminBody" class="hidden">
+      <div class="stats" id="adminStats"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3 class="panel-title" data-i18n="admin.buses">Buses</h3>
+          <button class="btn btn-primary btn-sm" id="addBusBtn" data-i18n="admin.addBus">+ Add bus</button>
+        </div>
+
+        <form id="busForm" class="bus-form hidden">
+          <input type="hidden" id="busId" />
+          <div class="grid-3">
+            <div class="field"><label data-i18n="admin.operator">Operator</label><input id="bfOperator" required /></div>
+            <div class="field"><label data-i18n="admin.type">Type</label>
+              <select id="bfBusType" class="select">
+                <option value="sleeper">Sleeper (2+1)</option>
+                <option value="seater">Seater (2+2)</option>
+              </select>
+            </div>
+            <div class="field"><label data-i18n="admin.fare">Fare (₹)</label><input id="bfFare" type="number" min="50" required /></div>
+            <div class="field"><label data-i18n="admin.from">From</label><input id="bfFrom" required /></div>
+            <div class="field"><label data-i18n="admin.to">To</label><input id="bfTo" required /></div>
+            <div class="field"><label data-i18n="admin.duration">Duration (min)</label><input id="bfDuration" type="number" min="30" value="300" /></div>
+            <div class="field"><label data-i18n="admin.depart">Departure</label><input id="bfDepart" type="time" required /></div>
+            <div class="field"><label data-i18n="admin.arrive">Arrival</label><input id="bfArrive" type="time" required /></div>
+            <div class="field"><label data-i18n="admin.rating">Rating</label><input id="bfRating" type="number" step="0.1" min="1" max="5" value="4.2" /></div>
+          </div>
+          <p id="busFormError" class="error hidden"></p>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" data-i18n="admin.save">Save bus</button>
+            <button class="btn btn-ghost" type="button" id="cancelBusBtn" data-i18n="common.cancel">Cancel</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table class="table" id="busTable">
+            <thead>
+              <tr>
+                <th data-i18n="admin.colBus">Bus</th>
+                <th data-i18n="admin.colRoute">Route</th>
+                <th data-i18n="admin.colTime">Time</th>
+                <th data-i18n="admin.colFare">Fare</th>
+                <th data-i18n="admin.colSeats">Seats</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title" data-i18n="admin.bookings">Bookings</h3>
+        <div class="table-wrap">
+          <table class="table" id="bookingTable">
+            <thead>
+              <tr>
+                <th>PNR</th>
+                <th data-i18n="admin.colBus">Bus</th>
+                <th data-i18n="admin.colDate">Date</th>
+                <th data-i18n="admin.colSeats">Seats</th>
+                <th data-i18n="admin.colPhone">Phone</th>
+                <th data-i18n="admin.colAmount">Amount</th>
+                <th data-i18n="admin.colStatus">Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <p>BusGo · <span data-i18n="footer.note">Demo project — payments are simulated, no real tickets are issued.</span></p>
+    <p class="stamp" id="buildStamp">v1.0.0</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* Generated from server/seed.js — do not edit by hand. */
+window.BUSGO_SEED = {"version":1,"buses":[{"id":"bus_01","operator":"VRL Travels","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Mumbai","to":"Pune","depart":"06:15","arrive":"09:45","dayOffset":0,"durationMin":210,"fare":620,"rating":4.3,"reviews":2841,"boardingPoints":["Dadar","Borivali","Sion"],"droppingPoints":["Swargate","Kothrud","Hadapsar"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_02","operator":"SRS Travels","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Mumbai","to":"Pune","depart":"09:30","arrive":"13:00","dayOffset":0,"durationMin":210,"fare":490,"rating":4.1,"reviews":1925,"boardingPoints":["Dadar","Borivali","Sion"],"droppingPoints":["Swargate","Kothrud","Hadapsar"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_03","operator":"Neeta Tours & Travels","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Mumbai","to":"Pune","depart":"13:00","arrive":"16:30","dayOffset":0,"durationMin":210,"fare":700,"rating":4.4,"reviews":3246,"boardingPoints":["Dadar","Borivali","Sion"],"droppingPoints":["Swargate","Kothrud","Hadapsar"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_04","operator":"Orange Tours","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Mumbai","to":"Pune","depart":"17:45","arrive":"21:15","dayOffset":0,"durationMin":210,"fare":570,"rating":4,"reviews":1073,"boardingPoints":["Dadar","Borivali","Sion"],"droppingPoints":["Swargate","Kothrud","Hadapsar"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_05","operator":"SRS Travels","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Pune","to":"Mumbai","depart":"13:00","arrive":"16:35","dayOffset":0,"durationMin":215,"fare":480,"rating":4.1,"reviews":1962,"boardingPoints":["Swargate","Kothrud","Wakad"],"droppingPoints":["Dadar","Borivali","Andheri"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_06","operator":"Neeta Tours & Travels","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Pune","to":"Mumbai","depart":"17:45","arrive":"21:20","dayOffset":0,"durationMin":215,"fare":560,"rating":4.4,"reviews":3283,"boardingPoints":["Swargate","Kothrud","Wakad"],"droppingPoints":["Dadar","Borivali","Andheri"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_07","operator":"Orange Tours","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Pune","to":"Mumbai","depart":"20:30","arrive":"00:05","dayOffset":1,"durationMin":215,"fare":560,"rating":4,"reviews":1110,"boardingPoints":["Swargate","Kothrud","Wakad"],"droppingPoints":["Dadar","Borivali","Andheri"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_08","operator":"IntrCity SmartBus","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Pune","to":"Mumbai","depart":"22:15","arrive":"01:50","dayOffset":1,"durationMin":215,"fare":640,"rating":4.5,"reviews":5009,"boardingPoints":["Swargate","Kothrud","Wakad"],"droppingPoints":["Dadar","Borivali","Andheri"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_09","operator":"Neeta Tours & Travels","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Delhi","to":"Jaipur","depart":"20:30","arrive":"02:00","dayOffset":1,"durationMin":330,"fare":560,"rating":4.4,"reviews":3320,"boardingPoints":["Kashmere Gate","Rajiv Chowk","Dhaula Kuan"],"droppingPoints":["Sindhi Camp","Narayan Singh Circle","Tonk Road"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_10","operator":"Orange Tours","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Delhi","to":"Jaipur","depart":"22:15","arrive":"03:45","dayOffset":1,"durationMin":330,"fare":820,"rating":4,"reviews":1147,"boardingPoints":["Kashmere Gate","Rajiv Chowk","Dhaula Kuan"],"droppingPoints":["Sindhi Camp","Narayan Singh Circle","Tonk Road"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_11","operator":"IntrCity SmartBus","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Delhi","to":"Jaipur","depart":"23:45","arrive":"05:15","dayOffset":1,"durationMin":330,"fare":640,"rating":4.5,"reviews":5046,"boardingPoints":["Kashmere Gate","Rajiv Chowk","Dhaula Kuan"],"droppingPoints":["Sindhi Camp","Narayan Singh Circle","Tonk Road"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_12","operator":"Zingbus Plus","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Delhi","to":"Jaipur","depart":"06:15","arrive":"11:45","dayOffset":0,"durationMin":330,"fare":900,"rating":4.2,"reviews":2099,"boardingPoints":["Kashmere Gate","Rajiv Chowk","Dhaula Kuan"],"droppingPoints":["Sindhi Camp","Narayan Singh Circle","Tonk Road"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_13","operator":"Orange Tours","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Jaipur","to":"Delhi","depart":"23:45","arrive":"05:25","dayOffset":1,"durationMin":340,"fare":650,"rating":4,"reviews":1184,"boardingPoints":["Sindhi Camp","Narayan Singh Circle"],"droppingPoints":["Kashmere Gate","Rajiv Chowk","Gurugram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_14","operator":"IntrCity SmartBus","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Jaipur","to":"Delhi","depart":"06:15","arrive":"11:55","dayOffset":0,"durationMin":340,"fare":630,"rating":4.5,"reviews":5083,"boardingPoints":["Sindhi Camp","Narayan Singh Circle"],"droppingPoints":["Kashmere Gate","Rajiv Chowk","Gurugram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_15","operator":"Zingbus Plus","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Jaipur","to":"Delhi","depart":"09:30","arrive":"15:10","dayOffset":0,"durationMin":340,"fare":730,"rating":4.2,"reviews":2136,"boardingPoints":["Sindhi Camp","Narayan Singh Circle"],"droppingPoints":["Kashmere Gate","Rajiv Chowk","Gurugram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_16","operator":"Sharma Transports","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Jaipur","to":"Delhi","depart":"13:00","arrive":"18:40","dayOffset":0,"durationMin":340,"fare":710,"rating":3.9,"reviews":729,"boardingPoints":["Sindhi Camp","Narayan Singh Circle"],"droppingPoints":["Kashmere Gate","Rajiv Chowk","Gurugram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_17","operator":"IntrCity SmartBus","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Bengaluru","to":"Chennai","depart":"09:30","arrive":"15:50","dayOffset":0,"durationMin":380,"fare":890,"rating":4.5,"reviews":5120,"boardingPoints":["Majestic","Electronic City","Silk Board"],"droppingPoints":["Koyambedu","Guindy","Tambaram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_18","operator":"Zingbus Plus","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Bengaluru","to":"Chennai","depart":"13:00","arrive":"19:20","dayOffset":0,"durationMin":380,"fare":680,"rating":4.2,"reviews":2173,"boardingPoints":["Majestic","Electronic City","Silk Board"],"droppingPoints":["Koyambedu","Guindy","Tambaram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_19","operator":"Sharma Transports","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Bengaluru","to":"Chennai","depart":"17:45","arrive":"00:05","dayOffset":1,"durationMin":380,"fare":970,"rating":3.9,"reviews":766,"boardingPoints":["Majestic","Electronic City","Silk Board"],"droppingPoints":["Koyambedu","Guindy","Tambaram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_20","operator":"KSRTC Airavat Club","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Bengaluru","to":"Chennai","depart":"20:30","arrive":"02:50","dayOffset":1,"durationMin":380,"fare":760,"rating":4.4,"reviews":3991,"boardingPoints":["Majestic","Electronic City","Silk Board"],"droppingPoints":["Koyambedu","Guindy","Tambaram"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_21","operator":"Zingbus Plus","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Chennai","to":"Bengaluru","depart":"17:45","arrive":"00:10","dayOffset":1,"durationMin":385,"fare":680,"rating":4.2,"reviews":2210,"boardingPoints":["Koyambedu","Guindy"],"droppingPoints":["Majestic","Electronic City","Whitefield"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_22","operator":"Sharma Transports","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Chennai","to":"Bengaluru","depart":"20:30","arrive":"02:55","dayOffset":1,"durationMin":385,"fare":780,"rating":3.9,"reviews":803,"boardingPoints":["Koyambedu","Guindy"],"droppingPoints":["Majestic","Electronic City","Whitefield"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_23","operator":"KSRTC Airavat Club","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Chennai","to":"Bengaluru","depart":"22:15","arrive":"04:40","dayOffset":1,"durationMin":385,"fare":760,"rating":4.4,"reviews":4028,"boardingPoints":["Koyambedu","Guindy"],"droppingPoints":["Majestic","Electronic City","Whitefield"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_24","operator":"VRL Travels","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Chennai","to":"Bengaluru","depart":"23:45","arrive":"06:10","dayOffset":1,"durationMin":385,"fare":860,"rating":4.3,"reviews":2730,"boardingPoints":["Koyambedu","Guindy"],"droppingPoints":["Majestic","Electronic City","Whitefield"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_25","operator":"Sharma Transports","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Hyderabad","to":"Vijayawada","depart":"22:15","arrive":"03:45","dayOffset":1,"durationMin":330,"fare":520,"rating":3.9,"reviews":840,"boardingPoints":["MGBS","LB Nagar","Uppal"],"droppingPoints":["Pandit Nehru Bus Station","Benz Circle"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_26","operator":"KSRTC Airavat Club","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Hyderabad","to":"Vijayawada","depart":"23:45","arrive":"05:15","dayOffset":1,"durationMin":330,"fare":760,"rating":4.4,"reviews":4065,"boardingPoints":["MGBS","LB Nagar","Uppal"],"droppingPoints":["Pandit Nehru Bus Station","Benz Circle"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_27","operator":"VRL Travels","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Hyderabad","to":"Vijayawada","depart":"06:15","arrive":"11:45","dayOffset":0,"durationMin":330,"fare":600,"rating":4.3,"reviews":2767,"boardingPoints":["MGBS","LB Nagar","Uppal"],"droppingPoints":["Pandit Nehru Bus Station","Benz Circle"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_28","operator":"KSRTC Airavat Club","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Mumbai","to":"Goa","depart":"06:15","arrive":"17:15","dayOffset":0,"durationMin":660,"fare":1230,"rating":4.4,"reviews":4102,"boardingPoints":["Dadar","Borivali","Panvel"],"droppingPoints":["Panaji","Mapusa","Calangute"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_29","operator":"VRL Travels","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Mumbai","to":"Goa","depart":"09:30","arrive":"20:30","dayOffset":0,"durationMin":660,"fare":1170,"rating":4.3,"reviews":2804,"boardingPoints":["Dadar","Borivali","Panvel"],"droppingPoints":["Panaji","Mapusa","Calangute"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_30","operator":"SRS Travels","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Mumbai","to":"Goa","depart":"13:00","arrive":"00:00","dayOffset":1,"durationMin":660,"fare":1310,"rating":4.1,"reviews":1888,"boardingPoints":["Dadar","Borivali","Panvel"],"droppingPoints":["Panaji","Mapusa","Calangute"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_31","operator":"VRL Travels","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Goa","to":"Mumbai","depart":"13:00","arrive":"00:05","dayOffset":1,"durationMin":665,"fare":1420,"rating":4.3,"reviews":2841,"boardingPoints":["Panaji","Mapusa"],"droppingPoints":["Dadar","Borivali","Panvel"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_32","operator":"SRS Travels","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Goa","to":"Mumbai","depart":"17:45","arrive":"04:50","dayOffset":1,"durationMin":665,"fare":1060,"rating":4.1,"reviews":1925,"boardingPoints":["Panaji","Mapusa"],"droppingPoints":["Dadar","Borivali","Panvel"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_33","operator":"Neeta Tours & Travels","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Goa","to":"Mumbai","depart":"20:30","arrive":"07:35","dayOffset":1,"durationMin":665,"fare":1500,"rating":4.4,"reviews":3246,"boardingPoints":["Panaji","Mapusa"],"droppingPoints":["Dadar","Borivali","Panvel"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_34","operator":"SRS Travels","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Ahmedabad","to":"Surat","depart":"20:30","arrive":"00:45","dayOffset":1,"durationMin":255,"fare":420,"rating":4.1,"reviews":1962,"boardingPoints":["Paldi","Sarkhej","Naroda"],"droppingPoints":["Adajan","Udhna","Surat Station"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_35","operator":"Neeta Tours & Travels","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Ahmedabad","to":"Surat","depart":"22:15","arrive":"02:30","dayOffset":1,"durationMin":255,"fare":500,"rating":4.4,"reviews":3283,"boardingPoints":["Paldi","Sarkhej","Naroda"],"droppingPoints":["Adajan","Udhna","Surat Station"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_36","operator":"Orange Tours","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Ahmedabad","to":"Surat","depart":"23:45","arrive":"04:00","dayOffset":1,"durationMin":255,"fare":500,"rating":4,"reviews":1110,"boardingPoints":["Paldi","Sarkhej","Naroda"],"droppingPoints":["Adajan","Udhna","Surat Station"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_37","operator":"Neeta Tours & Travels","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Bengaluru","to":"Goa","depart":"23:45","arrive":"09:45","dayOffset":1,"durationMin":600,"fare":930,"rating":4.4,"reviews":3320,"boardingPoints":["Majestic","Yeshwantpur","Nelamangala"],"droppingPoints":["Panaji","Mapusa","Margao"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_38","operator":"Orange Tours","type":"AC Sleeper (2+1)","busType":"sleeper","ac":true,"from":"Bengaluru","to":"Goa","depart":"06:15","arrive":"16:15","dayOffset":0,"durationMin":600,"fare":1330,"rating":4,"reviews":1147,"boardingPoints":["Majestic","Yeshwantpur","Nelamangala"],"droppingPoints":["Panaji","Mapusa","Margao"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_39","operator":"IntrCity SmartBus","type":"AC Seater (2+2)","busType":"seater","ac":true,"from":"Bengaluru","to":"Goa","depart":"09:30","arrive":"19:30","dayOffset":0,"durationMin":600,"fare":1010,"rating":4.5,"reviews":5046,"boardingPoints":["Majestic","Yeshwantpur","Nelamangala"],"droppingPoints":["Panaji","Mapusa","Margao"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_40","operator":"Orange Tours","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Delhi","to":"Manali","depart":"09:30","arrive":"21:30","dayOffset":0,"durationMin":720,"fare":1400,"rating":4,"reviews":1184,"boardingPoints":["Kashmere Gate","Majnu ka Tila"],"droppingPoints":["Manali Mall Road","Vashisht"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true},{"id":"bus_41","operator":"IntrCity SmartBus","type":"Non-AC Sleeper (2+1)","busType":"sleeper","ac":false,"from":"Delhi","to":"Manali","depart":"13:00","arrive":"01:00","dayOffset":1,"durationMin":720,"fare":1330,"rating":4.5,"reviews":5083,"boardingPoints":["Kashmere Gate","Majnu ka Tila"],"droppingPoints":["Manali Mall Road","Vashisht"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Blanket","Curtains"],"decks":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"active":true},{"id":"bus_42","operator":"Zingbus Plus","type":"Volvo Multi-Axle AC Seater","busType":"seater","ac":true,"from":"Delhi","to":"Manali","depart":"17:45","arrive":"05:45","dayOffset":1,"durationMin":720,"fare":1480,"rating":4.2,"reviews":2136,"boardingPoints":["Kashmere Gate","Majnu ka Tila"],"droppingPoints":["Manali Mall Road","Vashisht"],"amenities":["Charging Point","Reading Light","Live Tracking","Emergency Exit","Air Conditioning"],"decks":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}],"active":true}],"bookings":[]};
+window.BUSGO_DECKS = function (busType) { return {"sleeper":[{"label":{"en":"Lower deck","hi":"लोअर डेक"},"rows":[["L1","L2",null,"L3"],["L4","L5",null,"L6"],["L7","L8",null,"L9"],["L10","L11",null,"L12"]]},{"label":{"en":"Upper deck","hi":"अपर डेक"},"rows":[["U1","U2",null,"U3"],["U4","U5",null,"U6"],["U7","U8",null,"U9"],["U10","U11",null,"U12"]]}],"seater":[{"label":{"en":"Main deck","hi":"मुख्य डेक"},"rows":[["S1","S2",null,"S3","S4"],["S5","S6",null,"S7","S8"],["S9","S10",null,"S11","S12"],["S13","S14",null,"S15","S16"],["S17","S18",null,"S19","S20"],["S21","S22",null,"S23","S24"],["S25","S26",null,"S27","S28"],["S29","S30",null,"S31","S32"],["S33","S34",null,"S35","S36"],["S37","S38",null,"S39","S40"]]}]}[busType === "sleeper" ? "sleeper" : "seater"]; };
+
+</script>
+<script>
+/* BusGo translations — en + hi */
+window.I18N = {
+  en: {
+    'nav.book': 'Book',
+    'nav.bookings': 'My bookings',
+    'nav.admin': 'Admin',
+
+    'hero.title': 'Bus tickets across India, in a minute',
+    'hero.sub': '500+ operators, live seat maps, instant e-ticket. Search, pick a seat, done.',
+    'search.from': 'From',
+    'search.to': 'To',
+    'search.date': 'Travel date',
+    'search.btn': 'Search buses',
+    'popular.title': 'Popular routes',
+
+    'sort.depart': 'Departure',
+    'sort.fare': 'Price: low to high',
+    'sort.rating': 'Rating',
+
+    'results.title': 'Buses on {route}',
+    'results.count': '{n} buses found',
+    'results.none': 'No buses on this route yet. Try another city or date.',
+    'bus.select': 'Select seats',
+    'bus.soldOut': 'Sold out',
+    'bus.seatsLeft': '{n} seats left',
+    'bus.onlyLeft': 'Only {n} left',
+
+    'common.backToResults': 'Back to buses',
+    'common.backToSeats': 'Back to seats',
+    'common.backToPassengers': 'Back to passenger details',
+    'common.cancel': 'Cancel',
+    'common.loading': 'Loading…',
+
+    'seat.boarding': 'Boarding point',
+    'seat.dropping': 'Dropping point',
+    'seat.summary': 'Your selection',
+    'seat.total': 'Total',
+    'seat.continue': 'Continue',
+    'seat.legend.available': 'Available',
+    'seat.legend.selected': 'Selected',
+    'seat.legend.booked': 'Booked',
+    'seat.pickSeats': 'Select at least one seat',
+    'seat.seats': 'Seats',
+    'seat.fare': 'Fare per seat',
+    'seat.none': 'No seats selected yet',
+    'seat.driver': 'Driver',
+
+    'pax.title': 'Passenger details',
+    'pax.contact': 'Contact details',
+    'pax.contactHint': 'Your ticket and updates will be sent here.',
+    'pax.name': 'Name',
+    'pax.phone': 'Mobile number',
+    'pax.email': 'Email (optional)',
+    'pax.continue': 'Continue to payment',
+    'pax.seat': 'Seat',
+    'pax.age': 'Age',
+    'pax.gender': 'Gender',
+    'pax.male': 'Male',
+    'pax.female': 'Female',
+    'pax.passenger': 'Passenger {n}',
+
+    'pay.title': 'Choose payment method',
+    'pay.upi': 'UPI',
+    'pay.card': 'Card',
+    'pay.netbank': 'Net banking',
+    'pay.upiId': 'UPI ID',
+    'pay.cardNo': 'Card number',
+    'pay.expiry': 'Expiry (MM/YY)',
+    'pay.cvv': 'CVV',
+    'pay.cardName': 'Name on card',
+    'pay.bank': 'Bank',
+    'pay.mockNote': 'Demo payment — no real money is charged. Any valid-looking details will work.',
+    'pay.pay': 'Pay {amt}',
+    'pay.processing': 'Processing payment…',
+    'pay.amount': 'Amount payable',
+    'pay.secure': 'Simulated secure payment',
+
+    'ticket.confirmed': 'Booking confirmed',
+    'ticket.cancelledTitle': 'Booking cancelled',
+    'ticket.pnr': 'PNR',
+    'ticket.date': 'Travel date',
+    'ticket.bus': 'Bus',
+    'ticket.seats': 'Seats',
+    'ticket.amount': 'Amount paid',
+    'ticket.passengers': 'Passengers',
+    'ticket.contact': 'Contact',
+    'ticket.boarding': 'Boarding',
+    'ticket.dropping': 'Dropping',
+    'ticket.payment': 'Payment',
+    'ticket.status': 'Status',
+    'ticket.status.confirmed': 'CONFIRMED',
+    'ticket.status.cancelled': 'CANCELLED',
+    'ticket.print': 'Print / save PDF',
+    'ticket.bookAnother': 'Book another trip',
+    'ticket.thanks': 'Have a safe journey. Show this ticket and a photo ID while boarding.',
+
+    'bookings.title': 'My bookings',
+    'bookings.hint': 'Enter the mobile number you booked with.',
+    'bookings.fetch': 'Find bookings',
+    'bookings.empty': 'No bookings found for this number.',
+    'bookings.cancel': 'Cancel booking',
+    'bookings.cancelConfirm': 'Cancel booking {pnr}? This cannot be undone.',
+    'bookings.cancelled': 'Booking {pnr} cancelled.',
+    'bookings.view': 'View ticket',
+    'bookings.phoneNeeded': 'Enter the 10-digit mobile number you booked with.',
+
+    'admin.title': 'Admin panel',
+    'admin.keyHint': 'Enter the admin key to manage routes, buses and bookings. Default demo key: busgo-admin',
+    'admin.unlock': 'Unlock',
+    'admin.lock': 'Lock',
+    'admin.buses': 'Buses',
+    'admin.bookings': 'Bookings',
+    'admin.addBus': '+ Add bus',
+    'admin.editBus': 'Edit bus',
+    'admin.operator': 'Operator',
+    'admin.type': 'Type',
+    'admin.fare': 'Fare (₹)',
+    'admin.from': 'From',
+    'admin.to': 'To',
+    'admin.duration': 'Duration (min)',
+    'admin.depart': 'Departure',
+    'admin.arrive': 'Arrival',
+    'admin.rating': 'Rating',
+    'admin.save': 'Save bus',
+    'admin.saved': 'Bus saved.',
+    'admin.deleted': 'Bus deleted.',
+    'admin.deleteConfirm': 'Delete this bus?',
+    'admin.edit': 'Edit',
+    'admin.delete': 'Delete',
+    'admin.colBus': 'Bus',
+    'admin.colRoute': 'Route',
+    'admin.colTime': 'Time',
+    'admin.colFare': 'Fare',
+    'admin.colSeats': 'Seats',
+    'admin.colDate': 'Date',
+    'admin.colPhone': 'Phone',
+    'admin.colAmount': 'Amount',
+    'admin.colStatus': 'Status',
+    'admin.noBookings': 'No bookings yet.',
+    'admin.stat.buses': 'Buses',
+    'admin.stat.active': 'Active',
+    'admin.stat.bookings': 'Bookings',
+    'admin.stat.revenue': 'Revenue',
+    'admin.keyBad': 'Wrong admin key.',
+
+    'err.seats': 'Select at least one seat first.',
+    'err.name': 'Enter a name for every passenger.',
+    'err.age': 'Age must be between 1 and 120.',
+    'err.phone': 'Enter a valid 10-digit mobile number starting with 6-9.',
+    'err.email': 'Enter a valid email address.',
+    'err.upi': 'Enter a valid UPI ID like name@bank.',
+    'err.card': 'Card number must be 16 digits.',
+    'err.cardExp': 'Expiry must be MM/YY.',
+    'err.cvv': 'CVV must be 3 digits.',
+    'err.cardName': 'Enter the name on the card.',
+    'err.busForm': 'Fill operator, route, times and fare.',
+    'err.bookFailed': 'Could not complete the booking. Please try again.',
+    'err.network': 'Network problem — check your connection and try again.',
+
+    'footer.note': 'Demo project — payments are simulated, no real tickets are issued.',
+    'demo.banner': 'Demo mode: no backend connected, bookings are saved in this browser only.',
+    'api.banner': 'Connected to BusGo API — bookings are stored on the server.'
+  },
+
+  hi: {
+    'nav.book': 'बुक करें',
+    'nav.bookings': 'मेरी बुकिंग',
+    'nav.admin': 'एडमिन',
+
+    'hero.title': 'पूरे भारत में बस टिकट, बस एक मिनट में',
+    'hero.sub': '500+ ऑपरेटर, लाइव सीट मैप, तुरंत ई-टिकट। सर्च करें, सीट चुनें, हो गया।',
+    'search.from': 'कहाँ से',
+    'search.to': 'कहाँ तक',
+    'search.date': 'यात्रा की तारीख',
+    'search.btn': 'बस खोजें',
+    'popular.title': 'लोकप्रिय रूट',
+
+    'sort.depart': 'प्रस्थान समय',
+    'sort.fare': 'किराया: कम से ज़्यादा',
+    'sort.rating': 'रेटिंग',
+
+    'results.title': '{route} की बसें',
+    'results.count': '{n} बसें मिलीं',
+    'results.none': 'इस रूट पर अभी कोई बस नहीं है। दूसरा शहर या तारीख आज़माएँ।',
+    'bus.select': 'सीट चुनें',
+    'bus.soldOut': 'सीट खत्म',
+    'bus.seatsLeft': '{n} सीटें बचीं',
+    'bus.onlyLeft': 'सिर्फ {n} बचीं',
+
+    'common.backToResults': 'बसों पर वापस',
+    'common.backToSeats': 'सीट पर वापस',
+    'common.backToPassengers': 'यात्री जानकारी पर वापस',
+    'common.cancel': 'रद्द करें',
+    'common.loading': 'लोड हो रहा है…',
+
+    'seat.boarding': 'बोर्डिंग पॉइंट',
+    'seat.dropping': 'ड्रॉपिंग पॉइंट',
+    'seat.summary': 'आपकी पसंद',
+    'seat.total': 'कुल',
+    'seat.continue': 'आगे बढ़ें',
+    'seat.legend.available': 'खाली',
+    'seat.legend.selected': 'चुनी हुई',
+    'seat.legend.booked': 'बुक हो चुकी',
+    'seat.pickSeats': 'पहले कम से कम एक सीट चुनें',
+    'seat.seats': 'सीटें',
+    'seat.fare': 'प्रति सीट किराया',
+    'seat.none': 'अभी कोई सीट नहीं चुनी',
+    'seat.driver': 'ड्राइवर',
+
+    'pax.title': 'यात्री जानकारी',
+    'pax.contact': 'संपर्क जानकारी',
+    'pax.contactHint': 'टिकट और अपडेट इसी पर भेजे जाएँगे।',
+    'pax.name': 'नाम',
+    'pax.phone': 'मोबाइल नंबर',
+    'pax.email': 'ईमेल (वैकल्पिक)',
+    'pax.continue': 'पेमेंट पर जाएँ',
+    'pax.seat': 'सीट',
+    'pax.age': 'उम्र',
+    'pax.gender': 'लिंग',
+    'pax.male': 'पुरुष',
+    'pax.female': 'महिला',
+    'pax.passenger': 'यात्री {n}',
+
+    'pay.title': 'पेमेंट तरीका चुनें',
+    'pay.upi': 'UPI',
+    'pay.card': 'कार्ड',
+    'pay.netbank': 'नेट बैंकिंग',
+    'pay.upiId': 'UPI आईडी',
+    'pay.cardNo': 'कार्ड नंबर',
+    'pay.expiry': 'एक्सपायरी (MM/YY)',
+    'pay.cvv': 'CVV',
+    'pay.cardName': 'कार्ड पर नाम',
+    'pay.bank': 'बैंक',
+    'pay.mockNote': 'डेमो पेमेंट — असली पैसे नहीं कटते। कोई भी सही दिखने वाली जानकारी चलेगी।',
+    'pay.pay': '{amt} चुकाएँ',
+    'pay.processing': 'पेमेंट हो रहा है…',
+    'pay.amount': 'देय राशि',
+    'pay.secure': 'सिम्युलेटेड सुरक्षित पेमेंट',
+
+    'ticket.confirmed': 'बुकिंग पक्की',
+    'ticket.cancelledTitle': 'बुकिंग रद्द',
+    'ticket.pnr': 'PNR',
+    'ticket.date': 'यात्रा तारीख',
+    'ticket.bus': 'बस',
+    'ticket.seats': 'सीटें',
+    'ticket.amount': 'चुकाई गई राशि',
+    'ticket.passengers': 'यात्री',
+    'ticket.contact': 'संपर्क',
+    'ticket.boarding': 'बोर्डिंग',
+    'ticket.dropping': 'ड्रॉपिंग',
+    'ticket.payment': 'पेमेंट',
+    'ticket.status': 'स्थिति',
+    'ticket.status.confirmed': 'कन्फर्म',
+    'ticket.status.cancelled': 'रद्द',
+    'ticket.print': 'प्रिंट / PDF सेव करें',
+    'ticket.bookAnother': 'और टिकट बुक करें',
+    'ticket.thanks': 'सफर शुभ हो। बोर्डिंग के समय यह टिकट और फोटो आईडी दिखाएँ।',
+
+    'bookings.title': 'मेरी बुकिंग',
+    'bookings.hint': 'जिस मोबाइल नंबर से बुक किया था, वो डालें।',
+    'bookings.fetch': 'बुकिंग देखें',
+    'bookings.empty': 'इस नंबर पर कोई बुकिंग नहीं मिली।',
+    'bookings.cancel': 'बुकिंग रद्द करें',
+    'bookings.cancelConfirm': 'बुकिंग {pnr} रद्द करें? यह वापस नहीं होगा।',
+    'bookings.cancelled': 'बुकिंग {pnr} रद्द हो गई।',
+    'bookings.view': 'टिकट देखें',
+    'bookings.phoneNeeded': 'बुकिंग वाला 10 अंकों का मोबाइल नंबर डालें।',
+
+    'admin.title': 'एडमिन पैनल',
+    'admin.keyHint': 'रूट, बसें और बुकिंग मैनेज करने के लिए एडमिन की डालें। डेमो की: busgo-admin',
+    'admin.unlock': 'खोलें',
+    'admin.lock': 'लॉक',
+    'admin.buses': 'बसें',
+    'admin.bookings': 'बुकिंग',
+    'admin.addBus': '+ बस जोड़ें',
+    'admin.editBus': 'बस बदलें',
+    'admin.operator': 'ऑपरेटर',
+    'admin.type': 'टाइप',
+    'admin.fare': 'किराया (₹)',
+    'admin.from': 'कहाँ से',
+    'admin.to': 'कहाँ तक',
+    'admin.duration': 'अवधि (मिनट)',
+    'admin.depart': 'प्रस्थान',
+    'admin.arrive': 'पहुँचना',
+    'admin.rating': 'रेटिंग',
+    'admin.save': 'बस सेव करें',
+    'admin.saved': 'बस सेव हो गई।',
+    'admin.deleted': 'बस हटा दी गई।',
+    'admin.deleteConfirm': 'यह बस हटाएँ?',
+    'admin.edit': 'बदलें',
+    'admin.delete': 'हटाएँ',
+    'admin.colBus': 'बस',
+    'admin.colRoute': 'रूट',
+    'admin.colTime': 'समय',
+    'admin.colFare': 'किराया',
+    'admin.colSeats': 'सीटें',
+    'admin.colDate': 'तारीख',
+    'admin.colPhone': 'फोन',
+    'admin.colAmount': 'राशि',
+    'admin.colStatus': 'स्थिति',
+    'admin.noBookings': 'अभी कोई बुकिंग नहीं।',
+    'admin.stat.buses': 'बसें',
+    'admin.stat.active': 'चालू',
+    'admin.stat.bookings': 'बुकिंग',
+    'admin.stat.revenue': 'कमाई',
+    'admin.keyBad': 'गलत एडमिन की।',
+
+    'err.seats': 'पहले कम से कम एक सीट चुनें।',
+    'err.name': 'हर यात्री का नाम डालें।',
+    'err.age': 'उम्र 1 से 120 के बीच होनी चाहिए।',
+    'err.phone': '6-9 से शुरू होने वाला सही 10 अंकों का मोबाइल नंबर डालें।',
+    'err.email': 'सही ईमेल पता डालें।',
+    'err.upi': 'name@bank जैसी सही UPI आईडी डालें।',
+    'err.card': 'कार्ड नंबर 16 अंकों का होना चाहिए।',
+    'err.cardExp': 'एक्सपायरी MM/YY में होनी चाहिए।',
+    'err.cvv': 'CVV 3 अंकों का होना चाहिए।',
+    'err.cardName': 'कार्ड पर लिखा नाम डालें।',
+    'err.busForm': 'ऑपरेटर, रूट, समय और किराया भरें।',
+    'err.bookFailed': 'बुकिंग पूरी नहीं हो सकी। दोबारा कोशिश करें।',
+    'err.network': 'नेटवर्क दिक्कत — कनेक्शन देखकर दोबारा कोशिश करें।',
+
+    'footer.note': 'डेमो प्रोजेक्ट — पेमेंट सिम्युलेटेड है, असली टिकट जारी नहीं होता।',
+    'demo.banner': 'डेमो मोड: बैकएंड जुड़ा नहीं है, बुकिंग सिर्फ इस ब्राउज़र में सेव हो रही है।',
+    'api.banner': 'BusGo API से जुड़ा — बुकिंग सर्वर पर सेव हो रही है।'
+  }
+};
+
+</script>
+<script>
+/* BusGo app — works with the Node API (server/index.js) or, when no backend is
+   reachable (e.g. GitHub Pages), in demo mode backed by localStorage. */
+(function () {
+  'use strict';
+
+  var BUILD = 'v1.0.0 · 08 Dec 2026';
+  var STORE_KEY = 'busgo.db.v1';
+  var LANG_KEY = 'busgo.lang';
+  var ADMIN_SESSION = 'busgo.adminkey';
+  var PHONE_KEY = 'busgo.phone';
+  var DEMO_ADMIN_KEY = 'busgo-admin';
+
+  var state = {
+    lang: localStorage.getItem(LANG_KEY) || 'en',
+    mode: 'demo',
+    cities: [],
+    search: { from: '', to: '', date: '' },
+    buses: [],
+    bus: null,
+    seats: [],
+    boarding: '',
+    dropping: '',
+    passengers: [],
+    contact: { name: '', phone: '', email: '' },
+    payMode: 'upi',
+    lastBooking: null,
+    adminKey: sessionStorage.getItem(ADMIN_SESSION) || '',
+    adminBuses: [],
+    adminBookings: [],
+    adminStats: null
+  };
+
+  // ---------------- helpers ----------------
+  function $(id) { return document.getElementById(id); }
+  function t(key, vars) {
+    var dict = window.I18N[state.lang] || window.I18N.en;
+    var s = dict[key];
+    if (s == null) s = (window.I18N.en[key] != null ? window.I18N.en[key] : key);
+    if (vars) Object.keys(vars).forEach(function (k) { s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]); });
+    return s;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return iso;
+    try {
+      return d.toLocaleDateString(state.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    } catch (e) { return iso; }
+  }
+  function fmtTime(hhmm) {
+    if (!hhmm) return '';
+    var parts = String(hhmm).split(':');
+    var h = Number(parts[0]), m = Number(parts[1]);
+    var ap = h >= 12 ? 'PM' : 'AM';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + String(m).padStart(2, '0') + ' ' + ap;
+  }
+  function fmtDur(mins) {
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return h ? h + 'h ' + (m ? m + 'm' : '') : m + 'm';
+  }
+  var toastTimer = null;
+  function toast(msg, isErr) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'toast hidden'; }, 3200);
+  }
+  function setErr(id, msg) {
+    var el = $(id);
+    if (!el) return;
+    if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
+    else { el.textContent = ''; el.classList.add('hidden'); }
+  }
+
+  // ---------------- demo backend (localStorage) ----------------
+  function demoDb() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.buses)) return parsed;
+      }
+    } catch (e) { /* corrupted store: reseed below */ }
+    var seed = window.BUSGO_SEED || { buses: [], bookings: [] };
+    var db = JSON.parse(JSON.stringify(seed));
+    demoDbSave(db);
+    return db;
+  }
+  function demoDbSave(db) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
+    catch (e) { toast('Storage full — could not save booking.', true); }
+  }
+  function seatIds(bus) {
+    var ids = [];
+    (bus.decks || []).forEach(function (d) { d.rows.forEach(function (r) { r.forEach(function (s) { if (s) ids.push(s); }); }); });
+    return ids;
+  }
+  function bookedSet(db, busId, date) {
+    var taken = {};
+    db.bookings.forEach(function (b) {
+      if (b.busId === busId && b.date === date && b.status === 'confirmed') b.seats.forEach(function (s) { taken[s] = 1; });
+    });
+    return taken;
+  }
+  function publicBus(db, bus, date) {
+    var taken = bookedSet(db, bus.id, date);
+    var cap = seatIds(bus).length;
+    return Object.assign({}, bus, {
+      capacity: cap,
+      bookedSeats: Object.keys(taken),
+      seatsAvailable: cap - Object.keys(taken).length
+    });
+  }
+  function demoPnr(db) {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (var attempt = 0; attempt < 60; attempt++) {
+      var p = 'BG';
+      for (var i = 0; i < 6; i++) p += chars[Math.floor(Math.random() * chars.length)];
+      var dup = db.bookings.some(function (b) { return b.pnr === p; });
+      if (!dup) return p;
+    }
+    return 'BG' + Date.now().toString(36).toUpperCase().slice(-6);
+  }
+  function busInfoOf(bus) {
+    return { operator: bus.operator, type: bus.type, from: bus.from, to: bus.to, depart: bus.depart, arrive: bus.arrive, durationMin: bus.durationMin, fare: bus.fare };
+  }
+
+  function demoRequest(method, path, body) {
+    var url = new URL(path, 'http://demo.local');
+    var p = url.pathname, q = url.searchParams;
+    var db = demoDb();
+    var adminOk = state.adminKey === DEMO_ADMIN_KEY;
+    var m;
+
+    if (p === 'api/health' || p === '/api/health') return ok({ ok: true, mode: 'demo' });
+
+    if (p.indexOf('api/admin') === 0 || p.indexOf('/api/admin') === 0) {
+      if (!adminOk) return err(401, 'Admin key required');
+      if (/\/stats$/.test(p)) {
+        var confirmed = db.bookings.filter(function (b) { return b.status === 'confirmed'; });
+        return ok({
+          buses: db.buses.length,
+          activeBuses: db.buses.filter(function (b) { return b.active !== false; }).length,
+          bookings: db.bookings.length,
+          confirmed: confirmed.length,
+          revenue: confirmed.reduce(function (s, b) { return s + b.amount; }, 0)
+        });
+      }
+      if (/\/buses$/.test(p) && method === 'GET') return ok({ buses: db.buses });
+      if (/\/bookings$/.test(p) && method === 'GET') return ok({ bookings: db.bookings.slice().reverse() });
+      if (/\/buses$/.test(p) && method === 'POST') {
+        var bad = validateBus(body);
+        if (bad) return err(400, bad);
+        var nb = Object.assign({ id: 'bus_' + Math.random().toString(16).slice(2, 8), active: true, reviews: 0, dayOffset: 0, rating: 4.2, amenities: ['Charging Point', 'Live Tracking'] }, body);
+        nb.fare = Number(nb.fare); nb.durationMin = Number(nb.durationMin) || 300;
+        if (!nb.decks) nb.decks = window.BUSGO_DECKS(nb.busType || 'seater');
+        db.buses.push(nb); demoDbSave(db);
+        return ok({ bus: nb }, 201);
+      }
+      m = p.match(/\/buses\/([\w-]+)$/);
+      if (m) {
+        var idx = db.buses.findIndex(function (b) { return b.id === m[1]; });
+        if (idx < 0) return err(404, 'Bus not found');
+        if (method === 'PUT' || method === 'PATCH') {
+          var merged = Object.assign({}, db.buses[idx], body, { id: db.buses[idx].id });
+          var bad2 = validateBus(merged);
+          if (bad2) return err(400, bad2);
+          merged.fare = Number(merged.fare);
+          db.buses[idx] = merged; demoDbSave(db);
+          return ok({ bus: merged });
+        }
+        if (method === 'DELETE') { db.buses.splice(idx, 1); demoDbSave(db); return ok({ deleted: m[1] }); }
+      }
+      return err(404, 'Unknown admin route');
+    }
+
+    if (/\/cities$/.test(p)) {
+      var set = {};
+      db.buses.forEach(function (b) { set[b.from] = 1; set[b.to] = 1; });
+      return ok({ cities: Object.keys(set).sort() });
+    }
+
+    if (/\/buses$/.test(p) && method === 'GET') {
+      var date = q.get('date') || todayISO();
+      var from = (q.get('from') || '').trim().toLowerCase();
+      var to = (q.get('to') || '').trim().toLowerCase();
+      var list = db.buses.filter(function (b) {
+        if (b.active === false) return false;
+        if (from && b.from.toLowerCase() !== from) return false;
+        if (to && b.to.toLowerCase() !== to) return false;
+        return true;
+      }).map(function (b) { return publicBus(db, b, date); });
+      list.sort(function (a, b) { return a.depart.localeCompare(b.depart); });
+      return ok({ date: date, count: list.length, buses: list });
+    }
+
+    m = p.match(/\/buses\/([\w-]+)$/);
+    if (m && method === 'GET') {
+      var bus = db.buses.find(function (b) { return b.id === m[1]; });
+      if (!bus) return err(404, 'Bus not found');
+      return ok({ bus: publicBus(db, bus, q.get('date') || todayISO()) });
+    }
+
+    if (/\/bookings$/.test(p) && method === 'POST') {
+      var b2 = body || {};
+      var target = db.buses.find(function (x) { return x.id === b2.busId; });
+      if (!target) return err(404, 'Bus not found');
+      var seats = (b2.seats || []).filter(function (s) { return typeof s === 'string'; });
+      if (!seats.length) return err(400, 'Select at least one seat');
+      var valid = seatIds(target);
+      var unknown = seats.filter(function (s) { return valid.indexOf(s) < 0; });
+      if (unknown.length) return err(400, 'Unknown seat: ' + unknown.join(', '));
+      var taken = bookedSet(db, target.id, b2.date);
+      var clash = seats.filter(function (s) { return taken[s]; });
+      if (clash.length) return err(409, 'Seat already booked: ' + clash.join(', '));
+      var ps = b2.passengers || [];
+      if (ps.length !== seats.length) return err(400, 'Passenger details missing');
+      for (var i2 = 0; i2 < ps.length; i2++) {
+        if (!ps[i2] || !String(ps[i2].name || '').trim()) return err(400, 'Passenger name required');
+        if (!(Number(ps[i2].age) >= 1 && Number(ps[i2].age) <= 120)) return err(400, 'Passenger age must be 1-120');
+      }
+      var contact = b2.contact || {};
+      var phone = String(contact.phone || '').replace(/\D/g, '');
+      if (!/^[6-9]\d{9}$/.test(phone)) return err(400, 'Enter a valid 10-digit mobile number');
+      var email = String(contact.email || '').trim();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err(400, 'Enter a valid email');
+      var booking = {
+        pnr: demoPnr(db), busId: target.id, date: b2.date, seats: seats,
+        passengers: ps.map(function (x, ix) { return { name: String(x.name).trim(), age: Number(x.age), gender: x.gender === 'female' ? 'female' : 'male', seat: seats[ix] }; }),
+        contact: { name: String(contact.name || ps[0].name).trim(), phone: phone, email: email },
+        amount: target.fare * seats.length,
+        paymentMode: b2.paymentMode || 'upi',
+        status: 'confirmed',
+        createdAt: new Date().toISOString(),
+        boardingPoint: b2.boardingPoint || (target.boardingPoints || [])[0] || '',
+        droppingPoint: b2.droppingPoint || (target.droppingPoints || [])[0] || '',
+        busInfo: busInfoOf(target)
+      };
+      db.bookings.push(booking); demoDbSave(db);
+      return ok({ booking: booking, bus: publicBus(db, target, b2.date) }, 201);
+    }
+
+    if (/\/bookings$/.test(p) && method === 'GET') {
+      if (adminOk) return ok({ count: db.bookings.length, bookings: db.bookings.slice().reverse() });
+      var ph = String(q.get('phone') || '').replace(/\D/g, '');
+      if (!/^\d{10}$/.test(ph)) return err(400, 'Phone number required');
+      var mine = db.bookings.filter(function (b) { return b.contact.phone === ph; }).reverse();
+      return ok({ count: mine.length, bookings: mine });
+    }
+
+    m = p.match(/\/bookings\/([A-Z0-9]+)\/cancel$/);
+    if (m && method === 'POST') {
+      var bk = db.bookings.find(function (b) { return b.pnr === m[1]; });
+      if (!bk) return err(404, 'Booking not found');
+      if (bk.status === 'cancelled') return err(409, 'Already cancelled');
+      var ph2 = String((body && body.phone) || '').replace(/\D/g, '');
+      if (!adminOk && ph2 !== bk.contact.phone) return err(403, 'Phone number does not match');
+      bk.status = 'cancelled'; bk.cancelledAt = new Date().toISOString();
+      demoDbSave(db);
+      return ok({ booking: bk });
+    }
+
+    return err(404, 'Unknown route ' + p);
+  }
+  function ok(data, status) { return { status: status || 200, data: data }; }
+  function err(status, msg) { return { status: status, data: { error: msg } }; }
+  function validateBus(b) {
+    if (!b) return 'Invalid body';
+    var req = ['operator', 'from', 'to', 'depart', 'arrive', 'fare'];
+    for (var i = 0; i < req.length; i++) if (!String(b[req[i]] || '').trim()) return 'Field required: ' + req[i];
+    if (!/^\d{2}:\d{2}$/.test(b.depart) || !/^\d{2}:\d{2}$/.test(b.arrive)) return 'Time must be HH:MM';
+    if (!(Number(b.fare) > 0)) return 'Fare must be greater than 0';
+    return null;
+  }
+
+  // ---------------- transport ----------------
+  function apiBase() {
+    // served from a sub-path (GitHub Pages project site) or from the node server root
+    var path = window.location.pathname.replace(/[^/]*$/, '');
+    return path;
+  }
+  async function request(method, path, body) {
+    if (state.mode === 'demo') return demoRequest(method, path, body);
+    var headers = { 'Content-Type': 'application/json' };
+    if (state.adminKey) headers['X-Admin-Key'] = state.adminKey;
+    try {
+      var res = await fetch(apiBase() + path.replace(/^\/?/, ''), {
+        method: method,
+        headers: headers,
+        body: body ? JSON.stringify(body) : undefined,
+        cache: 'no-store'
+      });
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = { error: 'Bad server response' }; }
+      return { status: res.status, data: data };
+    } catch (e) {
+      return { status: 0, data: { error: t('err.network') } };
+    }
+  }
+
+  async function detectMode() {
+    try {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 2500);
+      var res = await fetch(apiBase() + 'api/health', { signal: ctrl.signal, cache: 'no-store' });
+      clearTimeout(timer);
+      if (res.ok) {
+        var j = await res.json();
+        if (j && j.ok) { state.mode = 'api'; return; }
+      }
+    } catch (e) { /* no backend — demo mode */ }
+    state.mode = 'demo';
+  }
+
+  // ---------------- i18n rendering ----------------
+  function applyLang() {
+    document.documentElement.lang = state.lang === 'hi' ? 'hi' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(function (node) {
+      var key = node.getAttribute('data-i18n');
+      node.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (node) {
+      node.setAttribute('placeholder', t(node.getAttribute('data-i18n-ph')));
+    });
+    $('lang-en').classList.toggle('is-active', state.lang === 'en');
+    $('lang-hi').classList.toggle('is-active', state.lang === 'hi');
+    localStorage.setItem(LANG_KEY, state.lang);
+    renderModeBanner();
+    renderPopular();
+    if (state.bus) { renderSeats(); renderSeatSummary(); }
+    if (state.buses.length) renderResults();
+    if (state.lastBooking) renderTicket(state.lastBooking);
+    if (!$('view-bookings').classList.contains('hidden')) loadBookings($('lookupPhone').value, true);
+    if (!$('view-admin').classList.contains('hidden') && state.adminStats) renderAdmin();
+  }
+  function renderModeBanner() {
+    var banner = $('modeBanner');
+    if (state.mode === 'api') {
+      banner.classList.add('hidden');
+      return;
+    }
+    banner.classList.remove('hidden');
+    $('modeBannerText').textContent = t('demo.banner');
+  }
+
+  // ---------------- navigation ----------------
+  var VIEWS = ['home', 'seats', 'passengers', 'payment', 'ticket', 'bookings', 'admin'];
+  function showView(name) {
+    VIEWS.forEach(function (v) { $('view-' + v).classList.toggle('hidden', v !== name); });
+    var navName = (name === 'seats' || name === 'passengers' || name === 'payment' || name === 'ticket') ? 'home' : name;
+    document.querySelectorAll('.nav-btn').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-nav') === navName);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---------------- home ----------------
+  async function loadCities() {
+    var res = await request('GET', 'api/cities');
+    if (res.status === 200 && res.data.cities) {
+      state.cities = res.data.cities;
+      $('cityList').innerHTML = state.cities.map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('');
+    }
+  }
+  async function renderPopular() {
+    var res = await request('GET', 'api/buses?date=' + todayISO());
+    if (res.status !== 200 || !res.data.buses) return;
+    var counts = {};
+    res.data.buses.forEach(function (b) {
+      var k = b.from + '→' + b.to;
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var pairs = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 6);
+    $('popularChips').innerHTML = pairs.map(function (k) {
+      var parts = k.split('→');
+      return '<button class="chip" data-from="' + esc(parts[0]) + '" data-to="' + esc(parts[1]) + '">' +
+        esc(parts[0]) + ' → ' + esc(parts[1]) + ' <span class="muted small">(' + counts[k] + ')</span></button>';
+    }).join('');
+  }
+
+  function doSearch(from, to, date) {
+    state.search = { from: from, to: to, date: date };
+    $('fromCity').value = from;
+    $('toCity').value = to;
+    $('travelDate').value = date;
+    loadResults();
+  }
+
+  async function loadResults() {
+    var s = state.search;
+    var res = await request('GET', 'api/buses?from=' + encodeURIComponent(s.from) + '&to=' + encodeURIComponent(s.to) + '&date=' + encodeURIComponent(s.date));
+    if (res.status !== 200) { toast(res.data.error || t('err.bookFailed'), true); return; }
+    state.buses = res.data.buses || [];
+    $('resultsWrap').classList.remove('hidden');
+    $('resultsTitle').textContent = t('results.title', { route: s.from + ' → ' + s.to }) + ' · ' + fmtDate(s.date);
+    renderResults();
+    $('resultsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function sortBuses() {
+    var how = $('sortSelect').value;
+    var list = state.buses.slice();
+    if (how === 'fare') list.sort(function (a, b) { return a.fare - b.fare; });
+    else if (how === 'rating') list.sort(function (a, b) { return b.rating - a.rating; });
+    else list.sort(function (a, b) { return a.depart.localeCompare(b.depart); });
+    return list;
+  }
+
+  function renderResults() {
+    var list = sortBuses();
+    if (!list.length) {
+      $('busList').innerHTML = '<div class="empty-state">' + esc(t('results.none')) + '</div>';
+      return;
+    }
+    $('busList').innerHTML = list.map(function (b) {
+      var soldOut = b.seatsAvailable <= 0;
+      var low = b.seatsAvailable > 0 && b.seatsAvailable <= 8;
+      return '' +
+        '<article class="bus-card">' +
+          '<div class="bus-main">' +
+            '<div>' +
+              '<div class="bus-op">' + esc(b.operator) + '</div>' +
+              '<div class="bus-type">' + esc(b.type) + '</div>' +
+              '<span class="rating">★ ' + Number(b.rating).toFixed(1) + ' <span class="muted small">(' + b.reviews + ')</span></span>' +
+            '</div>' +
+            '<div>' +
+              '<div class="times"><span class="t">' + fmtTime(b.depart) + '</span><span class="arrow"></span><span class="t">' + fmtTime(b.arrive) + '</span></div>' +
+              '<div class="dur">' + fmtDur(b.durationMin) + (b.dayOffset ? ' · +' + b.dayOffset + 'd' : '') + '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="amenities">' + (b.amenities || []).slice(0, 3).map(function (a) { return '<span class="amenity">' + esc(a) + '</span>'; }).join('') + '</div>' +
+              '<div class="small ' + (low ? 'seats-left low' : 'seats-left') + '" style="margin-top:8px">' +
+                (soldOut ? esc(t('bus.soldOut')) : esc(low ? t('bus.onlyLeft', { n: b.seatsAvailable }) : t('bus.seatsLeft', { n: b.seatsAvailable }))) +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bus-side">' +
+            '<div class="fare">' + money(b.fare) + '</div>' +
+            '<button class="btn btn-primary btn-sm" data-bus="' + esc(b.id) + '"' + (soldOut ? ' disabled' : '') + '>' + esc(t('bus.select')) + '</button>' +
+          '</div>' +
+        '</article>';
+    }).join('');
+  }
+
+  // ---------------- seats ----------------
+  function openSeats(busId) {
+    var bus = state.buses.find(function (b) { return b.id === busId; });
+    if (!bus) return;
+    state.bus = bus;
+    state.seats = [];
+    state.boarding = (bus.boardingPoints || [])[0] || '';
+    state.dropping = (bus.droppingPoints || [])[0] || '';
+    $('seatBusName').textContent = bus.operator + ' · ' + bus.type;
+    $('seatBusMeta').textContent = bus.from + ' → ' + bus.to + ' · ' + fmtDate(state.search.date) + ' · ' + fmtTime(bus.depart) + ' – ' + fmtTime(bus.arrive);
+    $('seatBusFare').textContent = money(bus.fare) + ' / seat';
+    $('boardingPoint').innerHTML = (bus.boardingPoints || []).map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('');
+    $('droppingPoint').innerHTML = (bus.droppingPoints || []).map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('');
+    $('legend').innerHTML =
+      '<span><i class="dot"></i>' + esc(t('seat.legend.available')) + '</span>' +
+      '<span><i class="dot sel"></i>' + esc(t('seat.legend.selected')) + '</span>' +
+      '<span><i class="dot booked"></i>' + esc(t('seat.legend.booked')) + '</span>';
+    renderSeats();
+    renderSeatSummary();
+    showView('seats');
+  }
+
+  function renderSeats() {
+    var bus = state.bus;
+    if (!bus) return;
+    var booked = {};
+    (bus.bookedSeats || []).forEach(function (s) { booked[s] = 1; });
+    var html = '';
+    (bus.decks || []).forEach(function (deck, di) {
+      var label = deck.label ? (deck.label[state.lang] || deck.label.en) : ('Deck ' + (di + 1));
+      html += '<div class="deck-wrap">' +
+        '<div class="deck-head"><span>' + esc(label) + '</span><span>' + (deck.rows.length * 3) + ' seats</span></div>' +
+        (di === 0 ? '<div class="driver">' + esc(t('seat.driver')) + ' ⤴</div>' : '') +
+        '<div class="deck">';
+      deck.rows.forEach(function (row) {
+        html += '<div class="seat-row">';
+        row.forEach(function (seat) {
+          if (!seat) { html += '<span class="aisle"></span>'; return; }
+          var isBooked = !!booked[seat];
+          var isSel = state.seats.indexOf(seat) >= 0;
+          html += '<button class="seat' + (isBooked ? ' is-booked' : '') + (isSel ? ' is-selected' : '') + '"' +
+            (isBooked ? ' disabled' : '') + ' data-seat="' + esc(seat) + '" aria-label="' + esc(seat) + '">' + esc(seat) + '</button>';
+        });
+        html += '</div>';
+      });
+      html += '</div></div>';
+    });
+    $('busShell').innerHTML = html;
+  }
+
+  function toggleSeat(seat) {
+    var i = state.seats.indexOf(seat);
+    if (i >= 0) state.seats.splice(i, 1);
+    else {
+      if (state.seats.length >= 6) { toast('Max 6 seats per booking', true); return; }
+      state.seats.push(seat);
+    }
+    state.seats.sort();
+    renderSeats();
+    renderSeatSummary();
+  }
+
+  function summaryHtml(bus, seats) {
+    if (!bus) return '';
+    var rows = '' +
+      '<div class="summary-row"><span>' + esc(bus.operator) + '</span><strong>' + esc(bus.type) + '</strong></div>' +
+      '<div class="summary-row"><span>' + esc(bus.from) + ' → ' + esc(bus.to) + '</span><strong>' + esc(fmtDate(state.search.date)) + '</strong></div>' +
+      '<div class="summary-row"><span>' + esc(fmtTime(bus.depart)) + ' – ' + esc(fmtTime(bus.arrive)) + '</span><strong>' + esc(fmtDur(bus.durationMin)) + '</strong></div>' +
+      '<div class="summary-row"><span>' + esc(t('seat.fare')) + '</span><strong>' + money(bus.fare) + '</strong></div>';
+    var tags = seats.length
+      ? '<div class="seat-tags">' + seats.map(function (s) { return '<span class="seat-tag">' + esc(s) + '</span>'; }).join('') + '</div>'
+      : '<p class="muted small">' + esc(t('seat.none')) + '</p>';
+    return rows + '<div><div class="muted small" style="margin-bottom:6px">' + esc(t('seat.seats')) + '</div>' + tags + '</div>';
+  }
+
+  function renderSeatSummary() {
+    var bus = state.bus;
+    if (!bus) return;
+    $('seatSummary').innerHTML = summaryHtml(bus, state.seats);
+    $('seatTotal').textContent = money(bus.fare * state.seats.length);
+    $('seatContinue').disabled = state.seats.length === 0;
+  }
+
+  // ---------------- passengers ----------------
+  function goPassengers() {
+    if (!state.seats.length) { toast(t('err.seats'), true); return; }
+    var existing = {};
+    state.passengers.forEach(function (p) { existing[p.seat] = p; });
+    state.passengers = state.seats.map(function (s) {
+      return existing[s] || { seat: s, name: '', age: '', gender: 'male' };
+    });
+    renderPaxForms();
+    $('contactName').value = state.contact.name || '';
+    $('contactPhone').value = state.contact.phone || localStorage.getItem(PHONE_KEY) || '';
+    $('contactEmail').value = state.contact.email || '';
+    $('paxSummary').innerHTML = summaryHtml(state.bus, state.seats) +
+      '<div class="summary-total"><span>' + esc(t('seat.total')) + '</span><strong>' + money(state.bus.fare * state.seats.length) + '</strong></div>';
+    setErr('paxError', '');
+    showView('passengers');
+  }
+
+  function renderPaxForms() {
+    $('paxForms').innerHTML = state.passengers.map(function (p, i) {
+      return '' +
+        '<div class="pax-card" data-idx="' + i + '">' +
+          '<div class="pax-card-head"><span>' + esc(t('pax.passenger', { n: i + 1 })) + '</span><span class="pax-seat">' + esc(t('pax.seat')) + ' ' + esc(p.seat) + '</span></div>' +
+          '<div class="grid-3">' +
+            '<div class="field"><label>' + esc(t('pax.name')) + '</label><input data-f="name" data-idx="' + i + '" value="' + esc(p.name) + '" placeholder="' + esc(t('pax.name')) + '" /></div>' +
+            '<div class="field"><label>' + esc(t('pax.age')) + '</label><input data-f="age" data-idx="' + i + '" inputmode="numeric" maxlength="3" value="' + esc(p.age) + '" placeholder="30" /></div>' +
+            '<div class="field"><label>' + esc(t('pax.gender')) + '</label>' +
+              '<select class="select" data-f="gender" data-idx="' + i + '">' +
+                '<option value="male"' + (p.gender === 'male' ? ' selected' : '') + '>' + esc(t('pax.male')) + '</option>' +
+                '<option value="female"' + (p.gender === 'female' ? ' selected' : '') + '>' + esc(t('pax.female')) + '</option>' +
+              '</select>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function goPayment() {
+    var errs = [];
+    state.passengers.forEach(function (p) {
+      if (!String(p.name).trim()) errs.push(t('err.name'));
+      var age = Number(p.age);
+      if (!(age >= 1 && age <= 120)) errs.push(t('err.age'));
+    });
+    var name = $('contactName').value.trim();
+    var phone = $('contactPhone').value.replace(/\D/g, '');
+    var email = $('contactEmail').value.trim();
+    if (!/^[6-9]\d{9}$/.test(phone)) errs.push(t('err.phone'));
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.push(t('err.email'));
+    if (errs.length) { setErr('paxError', errs[0]); return; }
+    setErr('paxError', '');
+    state.contact = { name: name || state.passengers[0].name, phone: phone, email: email };
+    localStorage.setItem(PHONE_KEY, phone);
+    $('payAmount').textContent = money(state.bus.fare * state.seats.length);
+    $('paySummary').innerHTML = summaryHtml(state.bus, state.seats) +
+      '<div class="summary-row"><span>' + esc(t('ticket.contact')) + '</span><strong>' + esc(state.contact.phone) + '</strong></div>' +
+      '<div class="summary-total"><span>' + esc(t('pay.amount')) + '</span><strong>' + money(state.bus.fare * state.seats.length) + '</strong></div>';
+    setErr('payError', '');
+    showView('payment');
+  }
+
+  // ---------------- payment ----------------
+  function validatePayment() {
+    if (state.payMode === 'upi') {
+      var upi = $('upiId').value.trim();
+      if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return t('err.upi');
+    } else if (state.payMode === 'card') {
+      var no = $('cardNo').value.replace(/\s/g, '');
+      if (!/^\d{16}$/.test(no)) return t('err.card');
+      if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test($('cardExp').value.trim())) return t('err.cardExp');
+      if (!/^\d{3}$/.test($('cardCvv').value.trim())) return t('err.cvv');
+      if (!$('cardName').value.trim()) return t('err.cardName');
+    }
+    return null;
+  }
+
+  async function payNow() {
+    var bad = validatePayment();
+    if (bad) { setErr('payError', bad); return; }
+    setErr('payError', '');
+    var btn = $('payNow');
+    var original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = t('pay.processing');
+    await new Promise(function (r) { setTimeout(r, 1400); });
+
+    var res = await request('POST', 'api/bookings', {
+      busId: state.bus.id,
+      date: state.search.date,
+      seats: state.seats,
+      passengers: state.passengers.map(function (p) { return { name: String(p.name).trim(), age: Number(p.age), gender: p.gender }; }),
+      contact: state.contact,
+      paymentMode: state.payMode,
+      boardingPoint: $('boardingPoint').value || state.boarding,
+      droppingPoint: $('droppingPoint').value || state.dropping
+    });
+
+    btn.disabled = false;
+    btn.textContent = original;
+
+    if (res.status === 201 || res.status === 200) {
+      state.lastBooking = res.data.booking;
+      renderTicket(res.data.booking);
+      showView('ticket');
+      toast(t('ticket.confirmed'));
+      // refresh seat availability for the same bus
+      if (res.data.bus) {
+        state.buses = state.buses.map(function (b) { return b.id === res.data.bus.id ? res.data.bus : b; });
+      }
+      return;
+    }
+    if (res.status === 409) {
+      setErr('payError', res.data.error || t('err.bookFailed'));
+      toast(res.data.error || t('err.bookFailed'), true);
+      return;
+    }
+    setErr('payError', res.data.error || t('err.bookFailed'));
+  }
+
+  // ---------------- ticket ----------------
+  function renderTicket(booking) {
+    if (!booking) return;
+    var info = booking.busInfo || (state.bus ? busInfoOf(state.bus) : {});
+    var cancelled = booking.status === 'cancelled';
+    var paxHtml = (booking.passengers || []).map(function (p) {
+      return '<div>' + esc(p.name) + ' · ' + p.age + ' · ' + esc(p.gender === 'female' ? t('pax.female') : t('pax.male')) + ' · ' + esc(p.seat) + '</div>';
+    }).join('');
+    $('ticketCard').innerHTML = '' +
+      '<div class="ticket-head">' +
+        '<div class="row"><h2>' + esc(cancelled ? t('ticket.cancelledTitle') : t('ticket.confirmed')) + '</h2>' +
+        '<span class="ticket-pnr">' + esc(booking.pnr) + '</span></div>' +
+        '<span class="ticket-status' + (cancelled ? ' cancelled' : '') + '">' + esc(cancelled ? t('ticket.status.cancelled') : t('ticket.status.confirmed')) + '</span>' +
+      '</div>' +
+      '<div class="ticket-body">' +
+        '<div class="ticket-route">' +
+          '<div><div class="city">' + esc(info.from || '') + '</div><div class="time">' + esc(fmtTime(info.depart)) + '</div></div>' +
+          '<div class="line"></div>' +
+          '<div style="text-align:right"><div class="city">' + esc(info.to || '') + '</div><div class="time">' + esc(fmtTime(info.arrive)) + '</div></div>' +
+        '</div>' +
+        '<div class="ticket-grid">' +
+          '<div><div class="k">' + esc(t('ticket.bus')) + '</div><div class="v">' + esc(info.operator || '') + ' · ' + esc(info.type || '') + '</div></div>' +
+          '<div><div class="k">' + esc(t('ticket.date')) + '</div><div class="v">' + esc(fmtDate(booking.date)) + '</div></div>' +
+          '<div><div class="k">' + esc(t('ticket.seats')) + '</div><div class="v">' + esc((booking.seats || []).join(', ')) + '</div></div>' +
+          '<div><div class="k">' + esc(t('ticket.amount')) + '</div><div class="v">' + money(booking.amount) + '</div></div>' +
+          '<div><div class="k">' + esc(t('ticket.boarding')) + '</div><div class="v">' + esc(booking.boardingPoint || '—') + '</div></div>' +
+          '<div><div class="k">' + esc(t('ticket.dropping')) + '</div><div class="v">' + esc(booking.droppingPoint || '—') + '</div></div>' +
+          '<div><div class="k">' + esc(t('ticket.contact')) + '</div><div class="v">' + esc(booking.contact.name) + ' · ' + esc(booking.contact.phone) + '</div></div>' +
+          '<div><div class="k">' + esc(t('ticket.payment')) + '</div><div class="v">' + esc(String(booking.paymentMode || 'upi').toUpperCase()) + '</div></div>' +
+        '</div>' +
+        '<div class="ticket-cut"></div>' +
+        '<div class="k" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:700;margin-bottom:6px">' + esc(t('ticket.passengers')) + '</div>' +
+        '<div class="pax-list">' + paxHtml + '</div>' +
+        '<p class="muted small" style="margin-top:16px">' + esc(t('ticket.thanks')) + '</p>' +
+      '</div>';
+  }
+
+  // ---------------- my bookings ----------------
+  async function loadBookings(phone, silent) {
+    phone = String(phone || '').replace(/\D/g, '');
+    if (!/^\d{10}$/.test(phone)) { setErr('bookingsError', t('bookings.phoneNeeded')); return; }
+    setErr('bookingsError', '');
+    if (!silent) $('bookingsList').innerHTML = '<p class="muted small">' + esc(t('common.loading')) + '</p>';
+    var res = await request('GET', 'api/bookings?phone=' + phone);
+    if (res.status !== 200) { setErr('bookingsError', res.data.error || t('err.network')); $('bookingsList').innerHTML = ''; return; }
+    localStorage.setItem(PHONE_KEY, phone);
+    var list = res.data.bookings || [];
+    if (!list.length) {
+      $('bookingsList').innerHTML = '<div class="empty-state">' + esc(t('bookings.empty')) + '</div>';
+      return;
+    }
+    $('bookingsList').innerHTML = list.map(function (b) {
+      var info = b.busInfo || {};
+      var cancelled = b.status === 'cancelled';
+      return '' +
+        '<article class="booking-card">' +
+          '<div>' +
+            '<h4>' + esc(info.from || '') + ' → ' + esc(info.to || '') + ' <span class="badge' + (cancelled ? ' cancelled' : '') + '">' + esc(cancelled ? t('ticket.status.cancelled') : t('ticket.status.confirmed')) + '</span></h4>' +
+            '<div class="booking-meta">' +
+              '<span>PNR <strong>' + esc(b.pnr) + '</strong></span>' +
+              '<span>' + esc(fmtDate(b.date)) + '</span>' +
+              '<span>' + esc((b.seats || []).join(', ')) + '</span>' +
+              '<span>' + money(b.amount) + '</span>' +
+              '<span>' + esc(info.operator || '') + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="booking-actions">' +
+            '<button class="icon-btn" data-view="' + esc(b.pnr) + '">' + esc(t('bookings.view')) + '</button>' +
+            (cancelled ? '' : '<button class="icon-btn danger" data-cancel="' + esc(b.pnr) + '">' + esc(t('bookings.cancel')) + '</button>') +
+          '</div>' +
+        '</article>';
+    }).join('');
+    state._myBookings = list;
+  }
+
+  async function cancelBooking(pnr) {
+    if (!window.confirm(t('bookings.cancelConfirm', { pnr: pnr }))) return;
+    var phone = ($('lookupPhone').value || localStorage.getItem(PHONE_KEY) || '').replace(/\D/g, '');
+    var res = await request('POST', 'api/bookings/' + pnr + '/cancel', { phone: phone });
+    if (res.status !== 200) { toast(res.data.error || t('err.bookFailed'), true); return; }
+    toast(t('bookings.cancelled', { pnr: pnr }));
+    loadBookings(phone, true);
+  }
+
+  // ---------------- admin ----------------
+  async function adminUnlock() {
+    var key = $('adminKey').value.trim();
+    if (!key) { setErr('adminError', t('admin.keyBad')); return; }
+    state.adminKey = key;
+    var res = await request('GET', 'api/admin/stats');
+    if (res.status !== 200) {
+      state.adminKey = '';
+      setErr('adminError', t('admin.keyBad'));
+      return;
+    }
+    sessionStorage.setItem(ADMIN_SESSION, key);
+    setErr('adminError', '');
+    $('adminGate').classList.add('hidden');
+    $('adminBody').classList.remove('hidden');
+    await loadAdmin();
+  }
+
+  async function loadAdmin() {
+    var stats = await request('GET', 'api/admin/stats');
+    if (stats.status !== 200) { setErr('adminError', stats.data.error || t('admin.keyBad')); return; }
+    state.adminStats = stats.data;
+    var buses = await request('GET', 'api/admin/buses');
+    state.adminBuses = (buses.data.buses || []).slice();
+    var bookings = await request('GET', 'api/admin/bookings');
+    state.adminBookings = (bookings.data.bookings || []).slice();
+    renderAdmin();
+  }
+
+  function renderAdmin() {
+    var s = state.adminStats || {};
+    $('adminStats').innerHTML = '' +
+      stat(t('admin.stat.buses'), s.buses || 0) +
+      stat(t('admin.stat.active'), s.activeBuses || 0) +
+      stat(t('admin.stat.bookings'), s.confirmed || 0) +
+      stat(t('admin.stat.revenue'), money(s.revenue || 0));
+
+    $('busTable').querySelector('tbody').innerHTML = state.adminBuses.map(function (b) {
+      var cap = seatIds(b).length;
+      return '<tr>' +
+        '<td><strong>' + esc(b.operator) + '</strong><div class="muted small">' + esc(b.type || '') + '</div></td>' +
+        '<td>' + esc(b.from) + ' → ' + esc(b.to) + '</td>' +
+        '<td>' + esc(b.depart) + '–' + esc(b.arrive) + '</td>' +
+        '<td>' + money(b.fare) + '</td>' +
+        '<td>' + cap + '</td>' +
+        '<td><div class="actions">' +
+          '<button class="icon-btn" data-edit="' + esc(b.id) + '">' + esc(t('admin.edit')) + '</button>' +
+          '<button class="icon-btn danger" data-del="' + esc(b.id) + '">' + esc(t('admin.delete')) + '</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+
+    var rows = state.adminBookings.map(function (b) {
+      var info = b.busInfo || {};
+      return '<tr>' +
+        '<td><strong>' + esc(b.pnr) + '</strong></td>' +
+        '<td>' + esc(info.operator || '') + '<div class="muted small">' + esc((info.from || '') + ' → ' + (info.to || '')) + '</div></td>' +
+        '<td>' + esc(b.date) + '</td>' +
+        '<td>' + esc((b.seats || []).join(', ')) + '</td>' +
+        '<td>' + esc(b.contact.phone) + '</td>' +
+        '<td>' + money(b.amount) + '</td>' +
+        '<td><span class="badge' + (b.status === 'cancelled' ? ' cancelled' : '') + '">' + esc(b.status) + '</span></td>' +
+      '</tr>';
+    }).join('');
+    $('bookingTable').querySelector('tbody').innerHTML = rows || '<tr><td colspan="7" class="muted">' + esc(t('admin.noBookings')) + '</td></tr>';
+  }
+  function stat(label, value) {
+    return '<div class="stat"><div class="n">' + esc(value) + '</div><div class="l">' + esc(label) + '</div></div>';
+  }
+
+  function openBusForm(bus) {
+    $('busForm').classList.remove('hidden');
+    $('busId').value = bus ? bus.id : '';
+    $('bfOperator').value = bus ? bus.operator : '';
+    $('bfBusType').value = bus ? (bus.busType || 'seater') : 'seater';
+    $('bfFare').value = bus ? bus.fare : '';
+    $('bfFrom').value = bus ? bus.from : '';
+    $('bfTo').value = bus ? bus.to : '';
+    $('bfDuration').value = bus ? (bus.durationMin || 300) : 300;
+    $('bfDepart').value = bus ? bus.depart : '';
+    $('bfArrive').value = bus ? bus.arrive : '';
+    $('bfRating').value = bus ? bus.rating : 4.2;
+    setErr('busFormError', '');
+    $('busForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function saveBus(e) {
+    e.preventDefault();
+    var id = $('busId').value;
+    var body = {
+      operator: $('bfOperator').value.trim(),
+      busType: $('bfBusType').value,
+      type: $('bfBusType').value === 'sleeper' ? 'AC Sleeper (2+1)' : 'AC Seater (2+2)',
+      ac: true,
+      fare: Number($('bfFare').value),
+      from: $('bfFrom').value.trim(),
+      to: $('bfTo').value.trim(),
+      durationMin: Number($('bfDuration').value) || 300,
+      depart: $('bfDepart').value,
+      arrive: $('bfArrive').value,
+      rating: Number($('bfRating').value) || 4.2
+    };
+    if (!body.operator || !body.from || !body.to || !body.depart || !body.arrive || !(body.fare > 0)) {
+      setErr('busFormError', t('err.busForm'));
+      return;
+    }
+    var res = id
+      ? await request('PUT', 'api/admin/buses/' + id, body)
+      : await request('POST', 'api/admin/buses', body);
+    if (res.status !== 200 && res.status !== 201) { setErr('busFormError', res.data.error || t('err.bookFailed')); return; }
+    setErr('busFormError', '');
+    $('busForm').classList.add('hidden');
+    toast(t('admin.saved'));
+    await loadAdmin();
+    loadCities();
+    renderPopular();
+  }
+
+  async function deleteBus(id) {
+    if (!window.confirm(t('admin.deleteConfirm'))) return;
+    var res = await request('DELETE', 'api/admin/buses/' + id);
+    if (res.status !== 200) { toast(res.data.error || t('err.bookFailed'), true); return; }
+    toast(t('admin.deleted'));
+    await loadAdmin();
+    renderPopular();
+  }
+
+  // ---------------- wiring ----------------
+  function bind() {
+    document.querySelectorAll('[data-nav]').forEach(function (node) {
+      node.addEventListener('click', function (e) {
+        e.preventDefault();
+        var v = node.getAttribute('data-nav');
+        showView(v);
+        if (v === 'bookings') {
+          var saved = localStorage.getItem(PHONE_KEY) || '';
+          $('lookupPhone').value = saved;
+          if (/^\d{10}$/.test(saved)) loadBookings(saved, true);
+        }
+        if (v === 'admin' && state.adminKey) adminUnlock();
+      });
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.lang = b.getAttribute('data-lang');
+        applyLang();
+      });
+    });
+
+    $('searchForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var from = $('fromCity').value.trim();
+      var to = $('toCity').value.trim();
+      var date = $('travelDate').value || todayISO();
+      if (!from || !to) return;
+      doSearch(from, to, date);
+    });
+    $('swapBtn').addEventListener('click', function () {
+      var a = $('fromCity').value; $('fromCity').value = $('toCity').value; $('toCity').value = a;
+    });
+    $('popularChips').addEventListener('click', function (e) {
+      var chip = e.target.closest('.chip');
+      if (!chip) return;
+      doSearch(chip.getAttribute('data-from'), chip.getAttribute('data-to'), $('travelDate').value || todayISO());
+    });
+    $('sortSelect').addEventListener('change', renderResults);
+    $('busList').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-bus]');
+      if (btn) openSeats(btn.getAttribute('data-bus'));
+    });
+    $('busShell').addEventListener('click', function (e) {
+      var seat = e.target.closest('[data-seat]');
+      if (seat && !seat.disabled) toggleSeat(seat.getAttribute('data-seat'));
+    });
+    $('seatContinue').addEventListener('click', goPassengers);
+
+    $('paxForms').addEventListener('input', function (e) {
+      var f = e.target.getAttribute('data-f');
+      if (!f) return;
+      var i = Number(e.target.getAttribute('data-idx'));
+      state.passengers[i][f] = e.target.value;
+    });
+    $('paxForms').addEventListener('change', function (e) {
+      var f = e.target.getAttribute('data-f');
+      if (!f) return;
+      var i = Number(e.target.getAttribute('data-idx'));
+      state.passengers[i][f] = e.target.value;
+    });
+    $('paxContinue').addEventListener('click', goPayment);
+
+    $('payTabs').addEventListener('click', function (e) {
+      var tab = e.target.closest('.tab');
+      if (!tab) return;
+      state.payMode = tab.getAttribute('data-pay');
+      document.querySelectorAll('#payTabs .tab').forEach(function (x) { x.classList.toggle('is-active', x === tab); });
+      document.querySelectorAll('.pay-pane').forEach(function (p) {
+        p.classList.toggle('hidden', p.getAttribute('data-pane') !== state.payMode);
+      });
+      setErr('payError', '');
+    });
+    document.querySelectorAll('.upi-app').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $('upiId').value = 'demo@' + b.getAttribute('data-upi');
+        toast('UPI ID filled: ' + $('upiId').value);
+      });
+    });
+    $('cardNo').addEventListener('input', function (e) {
+      var v = e.target.value.replace(/\D/g, '').slice(0, 16);
+      e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+    });
+    $('cardExp').addEventListener('input', function (e) {
+      var v = e.target.value.replace(/\D/g, '').slice(0, 4);
+      e.target.value = v.length > 2 ? v.slice(0, 2) + '/' + v.slice(2) : v;
+    });
+    $('payNow').addEventListener('click', payNow);
+    $('printTicket').addEventListener('click', function () { window.print(); });
+
+    $('lookupBtn').addEventListener('click', function () { loadBookings($('lookupPhone').value); });
+    $('lookupPhone').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadBookings($('lookupPhone').value); });
+    $('bookingsList').addEventListener('click', function (e) {
+      var view = e.target.closest('[data-view]');
+      if (view) {
+        var pnr = view.getAttribute('data-view');
+        var bk = (state._myBookings || []).find(function (b) { return b.pnr === pnr; });
+        if (bk) { state.lastBooking = bk; renderTicket(bk); showView('ticket'); }
+        return;
+      }
+      var cancel = e.target.closest('[data-cancel]');
+      if (cancel) cancelBooking(cancel.getAttribute('data-cancel'));
+    });
+
+    $('adminLogin').addEventListener('click', adminUnlock);
+    $('adminKey').addEventListener('keydown', function (e) { if (e.key === 'Enter') adminUnlock(); });
+    $('addBusBtn').addEventListener('click', function () { openBusForm(null); });
+    $('cancelBusBtn').addEventListener('click', function () { $('busForm').classList.add('hidden'); });
+    $('busForm').addEventListener('submit', saveBus);
+    $('busTable').addEventListener('click', function (e) {
+      var edit = e.target.closest('[data-edit]');
+      if (edit) {
+        var bus = state.adminBuses.find(function (b) { return b.id === edit.getAttribute('data-edit'); });
+        if (bus) openBusForm(bus);
+        return;
+      }
+      var del = e.target.closest('[data-del]');
+      if (del) deleteBus(del.getAttribute('data-del'));
+    });
+  }
+
+  // ---------------- boot ----------------
+  async function boot() {
+    $('buildStamp').textContent = BUILD + ' · ' + (state.mode === 'demo' ? 'demo' : 'api');
+    $('travelDate').value = todayISO();
+    $('travelDate').min = todayISO();
+    bind();
+    applyLang();
+    await detectMode();
+    $('buildStamp').textContent = BUILD + ' · ' + state.mode;
+    renderModeBanner();
+    await loadCities();
+    await renderPopular();
+    var saved = localStorage.getItem(PHONE_KEY);
+    if (saved) $('lookupPhone').value = saved;
+    if (state.adminKey) { $('adminKey').value = state.adminKey; }
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();
+
+</script>
+</body>
+</html>
